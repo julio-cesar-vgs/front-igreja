@@ -7,8 +7,8 @@ import { cn } from '@/lib/utils'
 interface ResponsiveShellProps {
   activeTab: string
   onTabChange: (tab: string) => void
-  previewMode: 'responsive' | 'mobile-frame'
-  onTogglePreviewMode: (mode: 'responsive' | 'mobile-frame') => void
+  previewMode?: 'responsive' | 'mobile-frame'
+  onTogglePreviewMode?: (mode: 'responsive' | 'mobile-frame') => void
   children: React.ReactNode
 }
 
@@ -28,7 +28,7 @@ const NAV_ITEMS = [
 export function ResponsiveShell({
   activeTab,
   onTabChange,
-  previewMode,
+  previewMode = 'responsive',
   onTogglePreviewMode,
   children,
 }: ResponsiveShellProps) {
@@ -144,34 +144,38 @@ export function ResponsiveShell({
             <Type aria-hidden="true" className="w-4 h-4" />
             Fonte A+
           </button>
-          <button
-            type="button"
-            aria-pressed={previewMode === 'responsive'}
-            onClick={() => onTogglePreviewMode('responsive')}
-            className={cn(
-              'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border',
-              previewMode === 'responsive'
-                ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-background text-foreground border-border hover:bg-muted',
-            )}
-          >
-            <Monitor aria-hidden="true" className="w-4 h-4" />
-            Responsivo (Web/Tablet)
-          </button>
-          <button
-            type="button"
-            aria-pressed={previewMode === 'mobile-frame'}
-            onClick={() => onTogglePreviewMode('mobile-frame')}
-            className={cn(
-              'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border',
-              previewMode === 'mobile-frame'
-                ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-background text-foreground border-border hover:bg-muted',
-            )}
-          >
-            <Smartphone aria-hidden="true" className="w-4 h-4" />
-            Mobile (375px)
-          </button>
+          {onTogglePreviewMode && (
+            <>
+              <button
+                type="button"
+                aria-pressed={previewMode === 'responsive'}
+                onClick={() => onTogglePreviewMode('responsive')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border',
+                  previewMode === 'responsive'
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'bg-background text-foreground border-border hover:bg-muted',
+                )}
+              >
+                <Monitor aria-hidden="true" className="w-4 h-4" />
+                Responsivo (Web/Tablet)
+              </button>
+              <button
+                type="button"
+                aria-pressed={previewMode === 'mobile-frame'}
+                onClick={() => onTogglePreviewMode('mobile-frame')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border',
+                  previewMode === 'mobile-frame'
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'bg-background text-foreground border-border hover:bg-muted',
+                )}
+              >
+                <Smartphone aria-hidden="true" className="w-4 h-4" />
+                Mobile (375px)
+              </button>
+            </>
+          )}
         </div>
 
         <div className="flex-1 min-h-0">{children}</div>
