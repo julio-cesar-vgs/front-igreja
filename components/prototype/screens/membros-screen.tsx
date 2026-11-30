@@ -24,7 +24,7 @@ export function MembrosScreen({ onNavigate }: { onNavigate?: (screen: string) =>
   })
 
   return (
-    <div className="flex flex-col h-screen bg-background text-foreground">
+    <div className="flex flex-col flex-1 min-h-0 bg-background text-foreground">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-primary text-primary-foreground p-4 shadow-md">
         <h1 className="text-2xl font-bold mb-3">Membros</h1>
@@ -32,8 +32,12 @@ export function MembrosScreen({ onNavigate }: { onNavigate?: (screen: string) =>
         {/* Search Bar */}
         <div className="flex gap-2">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-3 w-5 h-5 text-primary-foreground/60" />
+            <label htmlFor="membros-search" className="sr-only">
+              Buscar membro
+            </label>
+            <Search aria-hidden="true" className="absolute left-3 top-3 w-5 h-5 text-primary-foreground/60" />
             <Input
+              id="membros-search"
               type="text"
               placeholder="Buscar membro..."
               value={searchTerm}
@@ -41,8 +45,9 @@ export function MembrosScreen({ onNavigate }: { onNavigate?: (screen: string) =>
               className="pl-10 bg-primary-foreground text-foreground placeholder:text-foreground/50 text-base py-2"
             />
           </div>
-          <Button 
-            size="icon" 
+          <Button
+            type="button"
+            size="icon"
             variant="outline"
             aria-label="Filtrar membros"
             className="min-w-[48px] min-h-[48px] bg-primary-foreground text-primary hover:bg-primary-foreground/90 border-0"
@@ -57,6 +62,8 @@ export function MembrosScreen({ onNavigate }: { onNavigate?: (screen: string) =>
         {['TODOS', 'ATIVO', 'INATIVO'].map(status => (
           <button
             key={status}
+            type="button"
+            aria-pressed={filterStatus === status}
             onClick={() => setFilterStatus(status)}
             className={`px-4 py-2 rounded-full whitespace-nowrap text-sm font-medium transition ${
               filterStatus === status
@@ -73,7 +80,7 @@ export function MembrosScreen({ onNavigate }: { onNavigate?: (screen: string) =>
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {filteredMembros.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <User className="w-12 h-12 text-muted-foreground mb-3" />
+            <User aria-hidden="true" className="w-12 h-12 text-muted-foreground mb-3" />
             <p className="text-foreground font-medium">Nenhum membro encontrado</p>
             <p className="text-muted-foreground text-sm">Tente outro termo de busca</p>
           </div>
@@ -97,7 +104,7 @@ export function MembrosScreen({ onNavigate }: { onNavigate?: (screen: string) =>
                 <div className="flex items-center gap-2 mb-1">
                   <h3 className="text-foreground font-semibold text-base">{membro.nome}</h3>
                   {membro.dizimista && (
-                    <Heart aria-label="Dizimista" className="w-4 h-4 fill-success text-success" />
+                    <Heart role="img" aria-label="Dizimista" className="w-4 h-4 fill-success text-success" />
                   )}
                 </div>
                 <p className="text-muted-foreground text-sm">{membro.telefone}</p>
@@ -115,7 +122,7 @@ export function MembrosScreen({ onNavigate }: { onNavigate?: (screen: string) =>
               </div>
               <div className="text-right">
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <User className="w-6 h-6 text-primary" />
+                  <User aria-hidden="true" className="w-6 h-6 text-primary" />
                 </div>
               </div>
             </div>
@@ -123,17 +130,18 @@ export function MembrosScreen({ onNavigate }: { onNavigate?: (screen: string) =>
         )}
       </div>
 
-      {/* FAB - Floating Action Button */}
-      <Button 
-        aria-label="Novo membro"
-        className="fixed bottom-24 right-4 rounded-full w-14 h-14 shadow-lg flex items-center justify-center bg-accent hover:bg-accent/90 text-accent-foreground"
-        size="lg"
-      >
-        <Plus aria-hidden="true" className="w-6 h-6" />
-      </Button>
-
-      {/* Bottom spacing for navigation */}
-      <div className="h-20" />
+      {/* FAB - Sticky Action Button */}
+      <div className="sticky bottom-0 z-10 flex justify-end p-4 pointer-events-none">
+        <Button
+          type="button"
+          aria-label="Novo membro"
+          onClick={() => onNavigate?.('novo-membro')}
+          className="pointer-events-auto rounded-full w-14 h-14 shadow-lg flex items-center justify-center bg-accent hover:bg-accent/90 text-accent-foreground"
+          size="lg"
+        >
+          <Plus aria-hidden="true" className="w-6 h-6" />
+        </Button>
+      </div>
     </div>
   )
 }

@@ -23,7 +23,7 @@ export function MembroDetalheScreen({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-background text-foreground">
+    <div className="flex flex-col flex-1 min-h-0 bg-background text-foreground">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-primary text-primary-foreground p-4 flex items-center justify-between shadow-md">
         <button
@@ -38,12 +38,13 @@ export function MembroDetalheScreen({ onBack }: { onBack: () => void }) {
         <button
           type="button"
           aria-label={isFavorited ? "Remover dos favoritos" : "Favoritar membro"}
+          aria-pressed={isFavorited}
           onClick={() => setIsFavorited(!isFavorited)}
           className="min-w-[48px] min-h-[48px] flex items-center justify-center hover:bg-primary-foreground/20 rounded-lg transition"
         >
           <Heart
+            aria-hidden="true"
             className={`w-6 h-6 ${isFavorited ? 'fill-accent' : ''}`}
-            color={isFavorited ? 'currentColor' : 'currentColor'}
           />
         </button>
       </div>
@@ -73,24 +74,24 @@ export function MembroDetalheScreen({ onBack }: { onBack: () => void }) {
         <div className="p-4 space-y-3">
           {/* Contato */}
           <div className="bg-card border border-border rounded-xl p-4">
-            <h3 className="text-foreground font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">Contato</h3>
+            <h3 className="font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">Contato</h3>
             <div className="space-y-3">
               <div className="flex items-center gap-3">
-                <Phone className="w-5 h-5 text-primary flex-shrink-0" />
+                <Phone aria-hidden="true" className="w-5 h-5 text-primary flex-shrink-0" />
                 <div>
                   <p className="text-muted-foreground text-xs uppercase tracking-wide">Telefone</p>
                   <p className="text-foreground font-medium">{membro.telefone}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Mail className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
+                <Mail aria-hidden="true" className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
                 <div className="flex-1">
                   <p className="text-muted-foreground text-xs uppercase tracking-wide">Email</p>
                   <p className="text-foreground font-medium break-all">{membro.email}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
+                <MapPin aria-hidden="true" className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
                 <div className="flex-1">
                   <p className="text-muted-foreground text-xs uppercase tracking-wide">Endereço</p>
                   <p className="text-foreground font-medium">{membro.endereco}</p>
@@ -101,17 +102,17 @@ export function MembroDetalheScreen({ onBack }: { onBack: () => void }) {
 
           {/* Dados Pessoais */}
           <div className="bg-card border border-border rounded-xl p-4">
-            <h3 className="text-foreground font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">Informações Pessoais</h3>
+            <h3 className="font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">Informações Pessoais</h3>
             <div className="space-y-3">
               <div className="flex items-center gap-3">
-                <Calendar className="w-5 h-5 text-primary flex-shrink-0" />
+                <Calendar aria-hidden="true" className="w-5 h-5 text-primary flex-shrink-0" />
                 <div className="flex-1">
                   <p className="text-muted-foreground text-xs uppercase tracking-wide">Data de Nascimento</p>
                   <p className="text-foreground font-medium">{membro.dataNascimento}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <Calendar className="w-5 h-5 text-primary flex-shrink-0" />
+                <Calendar aria-hidden="true" className="w-5 h-5 text-primary flex-shrink-0" />
                 <div className="flex-1">
                   <p className="text-muted-foreground text-xs uppercase tracking-wide">Data de Membresia</p>
                   <p className="text-foreground font-medium">{membro.dataMembresia}</p>
@@ -122,7 +123,7 @@ export function MembroDetalheScreen({ onBack }: { onBack: () => void }) {
 
           {/* Financeiro */}
           <div className="bg-card border border-border rounded-xl p-4">
-            <h3 className="text-foreground font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">Contribuições</h3>
+            <h3 className="font-semibold mb-3 text-sm uppercase tracking-wide text-muted-foreground">Contribuições</h3>
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-success/10 rounded-lg p-3">
                 <p className="text-muted-foreground text-xs uppercase tracking-wide">Dizimos em {new Date().getFullYear()}</p>
@@ -138,26 +139,20 @@ export function MembroDetalheScreen({ onBack }: { onBack: () => void }) {
           {/* Observações */}
           {membro.observacoes && (
             <div className="bg-card border border-border rounded-xl p-4">
-              <h3 className="text-foreground font-semibold mb-2 text-sm uppercase tracking-wide text-muted-foreground">Observações</h3>
+              <h3 className="font-semibold mb-2 text-sm uppercase tracking-wide text-muted-foreground">Observações</h3>
               <p className="text-foreground text-sm leading-relaxed">{membro.observacoes}</p>
             </div>
           )}
         </div>
-
-        {/* Bottom spacing */}
-        <div className="h-6" />
       </div>
 
       {/* Action Button */}
-      <div className="fixed bottom-20 left-4 right-4 flex gap-2">
-        <Button className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg py-3 h-auto text-base font-semibold">
-          <Edit className="w-5 h-5 mr-2" />
+      <div className="sticky bottom-0 z-10 bg-background/95 backdrop-blur border-t border-border p-4 flex gap-2">
+        <Button type="button" className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg py-3 h-auto text-base font-semibold">
+          <Edit aria-hidden="true" className="w-5 h-5 mr-2" />
           Editar
         </Button>
       </div>
-
-      {/* Bottom spacing for navigation */}
-      <div className="h-24" />
     </div>
   )
 }

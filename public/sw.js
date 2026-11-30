@@ -6,7 +6,7 @@
    ============================================================================ */
 
 const CACHE_NAME = 'igreja-ipiranga-v1'
-const APP_SHELL = ['/', '/prototype', '/icon.svg', '/apple-icon.png']
+const APP_SHELL = ['/', '/icon.svg', '/apple-icon.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -36,11 +36,13 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone()
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => null)
+          if (response && response.ok && url.origin === self.location.origin) {
+            const copy = response.clone()
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => null)
+          }
           return response
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('/prototype'))),
+        .catch(() => caches.match(request).then((cached) => cached || caches.match('/'))),
     )
     return
   }

@@ -56,17 +56,24 @@ function sleep(ms: number): Promise<void> {
  * Executa uma chamada HTTP contra o BFF {@code /api/proxy/...} (ou URL explícita) com resiliência.
  */
 export async function apiRequest<T>(url: string, options: ApiRequestOptions = {}): Promise<T> {
-  const method = (options.method || 'GET').toUpperCase()
-  const timeoutMs = options.timeoutMs ?? 15_000
-  const maxRetries = options.maxRetries ?? 2
+  const {
+    timeoutMs = 15_000,
+    maxRetries = 2,
+    idempotencyKey,
+    headers: customHeaders,
+    signal: externalSignal,
+    ...fetchInit
+  } = options
+
+  const method = (fetchInit.method || 'GET').toUpperCase()
 
   // Deduplica requisições GET em voo apenas quando não há signal externo customizado.
-  if (method === 'GET' && !options.signal && inFlightGets.has(url)) {
+  if (method === 'GET' && !externalSignal && inFlightGets.has(url)) {
     return inFlightGets.get(url) as Promise<T>
   }
 
   const idemKey = WRITE_METHODS.has(method)
-    ? options.idempotencyKey ?? generateIdempotencyKey()
+    ? idempotencyKey ?? generateIdempotencyKey()
     : undefined
 
   const exec = async (): Promise<T> => {
@@ -75,7 +82,6 @@ export async function apiRequest<T>(url: string, options: ApiRequestOptions = {}
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(new Error('Request timeout')), timeoutMs)
-      const externalSignal = options.signal
       const onExternalAbort = () => controller.abort(externalSignal?.reason)
 
       if (externalSignal) {
@@ -89,13 +95,13 @@ export async function apiRequest<T>(url: string, options: ApiRequestOptions = {}
       try {
         const headers: Record<string, string> = {
           Accept: 'application/json',
-          ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+          ...(fetchInit.body ? { 'Content-Type': 'application/json' } : {}),
           ...(idemKey ? { 'Idempotency-Key': idemKey } : {}),
-          ...(options.headers || {}),
+          ...(customHeaders || {}),
         }
 
         const response = await fetch(url, {
-          ...options,
+          ...fetchInit,
           method,
           headers,
           signal: controller.signal,
@@ -143,7 +149,7 @@ export async function apiRequest<T>(url: string, options: ApiRequestOptions = {}
     throw lastError instanceof Error ? lastError : new Error('Falha na requisição')
   }
 
-  if (method === 'GET' && !options.signal) {
+  if (method === 'GET' && !externalSignal) {
     const pending = exec().finally(() => inFlightGets.delete(url))
     inFlightGets.set(url, pending)
     return pending

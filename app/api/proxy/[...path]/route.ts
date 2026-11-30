@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { fetchWithTimeout, verifySameOriginMutation } from '@/lib/bff-security'
 
 const BACKEND_URL = process.env.BACKEND_API_URL || 'http://localhost:8080'
 
@@ -38,20 +39,33 @@ export function resolveAllowedBackendPath(segments: string[] | undefined): strin
 }
 
 async function handleProxy(req: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  const originError = verifySameOriginMutation(req)
+  if (originError) return originError
+
   const { path } = await context.params
   const safePath = resolveAllowedBackendPath(path)
   if (!safePath) {
-    return NextResponse.json({ message: 'Rota de API não permitida pelo BFF.' }, { status: 400 })
+    return NextResponse.json(
+      { message: 'Rota de API não permitida pelo BFF.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } },
+    )
   }
 
   const accessToken = req.cookies.get('igreja_access_token')?.value
+  if (!accessToken) {
+    return NextResponse.json(
+      { message: 'Não autenticado.' },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } },
+    )
+  }
+
   const search = req.nextUrl.search || ''
   const targetUrl = `${BACKEND_URL}/api/v1/${safePath}${search}`
 
   const headers: Record<string, string> = {
     Accept: 'application/json',
+    Authorization: `Bearer ${accessToken}`,
   }
-  if (accessToken) headers.Authorization = `Bearer ${accessToken}`
   const idemKey = req.headers.get('Idempotency-Key')
   if (idemKey) headers['Idempotency-Key'] = idemKey
   const contentType = req.headers.get('Content-Type')
@@ -60,12 +74,27 @@ async function handleProxy(req: NextRequest, context: { params: Promise<{ path: 
   const method = req.method.toUpperCase()
   const body = method === 'GET' || method === 'HEAD' ? undefined : await req.text()
 
-  const upstream = await fetch(targetUrl, { method, headers, body })
-  const text = await upstream.text()
-  return new NextResponse(text, {
-    status: upstream.status,
-    headers: { 'Content-Type': upstream.headers.get('Content-Type') || 'application/json' },
-  })
+  try {
+    const upstream = await fetchWithTimeout(targetUrl, { method, headers, body }, 15_000)
+    const text = await upstream.text()
+    return new NextResponse(text, {
+      status: upstream.status,
+      headers: {
+        'Content-Type': upstream.headers.get('Content-Type') || 'application/json',
+        'Cache-Control': 'no-store',
+      },
+    })
+  } catch (err) {
+    const isTimeout = err instanceof Error && err.name === 'AbortError'
+    return NextResponse.json(
+      {
+        message: isTimeout
+          ? 'Tempo limite excedido ao comunicar com o servidor.'
+          : 'Erro ao comunicar com o servidor.',
+      },
+      { status: isTimeout ? 504 : 502, headers: { 'Cache-Control': 'no-store' } },
+    )
+  }
 }
 
 export const GET = handleProxy

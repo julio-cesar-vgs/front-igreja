@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Igreja Ipiranga — Sistema de Gestão',
     short_name: 'Igreja Ipiranga',
     description: 'Gestão de cultos, membros, escala e tesouraria com suporte offline-first.',
-    start_url: '/prototype',
+    start_url: '/',
     display: 'standalone',
     background_color: '#f7f8fb',
     theme_color: '#2563eb',

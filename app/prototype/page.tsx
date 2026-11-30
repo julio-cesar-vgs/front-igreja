@@ -38,6 +38,25 @@ export default function PrototypePage() {
   const [currentScreen, setCurrentScreen] = useState<ScreenType>('login')
   const [previewMode, setPreviewMode] = useState<'responsive' | 'mobile-frame'>('mobile-frame')
 
+  if (process.env.NODE_ENV === 'production') {
+    return (
+      <main className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-card border border-border rounded-2xl p-6 text-center space-y-4 shadow-sm">
+          <h1 className="text-xl font-bold">Ambiente de Protótipo Restrito</h1>
+          <p className="text-sm text-muted-foreground">
+            Esta rota de protótipos está disponível apenas em ambiente de desenvolvimento.
+          </p>
+          <a
+            href="/"
+            className="inline-flex items-center justify-center rounded-xl bg-primary text-primary-foreground px-4 py-2.5 text-sm font-semibold hover:opacity-90 transition"
+          >
+            Ir para a Aplicação Principal
+          </a>
+        </div>
+      </main>
+    )
+  }
+
   const handleNavigate = (screen: string) => {
     const map: Record<string, ScreenType> = {
       home: 'dashboard',

@@ -21,6 +21,9 @@ interface CultoDetalheScreenProps {
   onNavigate: (screen: string, data?: Record<string, unknown>) => void
 }
 
+const formatCurrency = (value: number) =>
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value)
+
 export function CultoDetalheScreen({ onBack, onNavigate }: CultoDetalheScreenProps) {
   const [activeTab, setActiveTab] = useState("resumo")
 
@@ -88,13 +91,13 @@ export function CultoDetalheScreen({ onBack, onNavigate }: CultoDetalheScreenPro
           </Card>
           <Card className="bg-primary-foreground/10 border-0">
             <CardContent className="p-3 text-center">
-              <p className="text-2xl font-bold text-primary-foreground">R$ {cultoData.financeiro.totalDizimos.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-primary-foreground">{formatCurrency(cultoData.financeiro.totalDizimos)}</p>
               <p className="text-xs text-primary-foreground/70">Dizimos</p>
             </CardContent>
           </Card>
           <Card className="bg-primary-foreground/10 border-0">
             <CardContent className="p-3 text-center">
-              <p className="text-2xl font-bold text-primary-foreground">R$ {cultoData.financeiro.totalOfertas.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-primary-foreground">{formatCurrency(cultoData.financeiro.totalOfertas)}</p>
               <p className="text-xs text-primary-foreground/70">Ofertas</p>
             </CardContent>
           </Card>
@@ -154,7 +157,7 @@ export function CultoDetalheScreen({ onBack, onNavigate }: CultoDetalheScreenPro
                     </div>
                   </div>
                   {!cultoData.financeiro.conferido && (
-                    <Button size="sm" className="rounded-xl" onClick={() => onNavigate("conferencia")}>
+                    <Button type="button" size="sm" className="rounded-xl" onClick={() => onNavigate("conferencia")}>
                       Conferir
                     </Button>
                   )}
@@ -166,11 +169,12 @@ export function CultoDetalheScreen({ onBack, onNavigate }: CultoDetalheScreenPro
           {/* Tab Louvores */}
           <TabsContent value="louvores" className="mt-4 space-y-3">
             <Button 
+              type="button"
               variant="outline" 
               className="w-full h-12 rounded-xl gap-2"
               onClick={() => onNavigate("adicionar-louvor")}
             >
-              <Plus className="w-5 h-5" />
+              <Plus aria-hidden="true" className="w-5 h-5" />
               Adicionar Louvor
             </Button>
             
@@ -246,18 +250,18 @@ export function CultoDetalheScreen({ onBack, onNavigate }: CultoDetalheScreenPro
             <div className="grid grid-cols-2 gap-3">
               <Card className="bg-chart-2/10 border-0">
                 <CardContent className="p-4 text-center">
-                  <Wallet className="w-6 h-6 text-chart-2 mx-auto mb-2" />
+                  <Wallet aria-hidden="true" className="w-6 h-6 text-chart-2 mx-auto mb-2" />
                   <p className="text-xl font-bold text-chart-2">
-                    R$ {cultoData.financeiro.totalDizimos.toLocaleString()}
+                    {formatCurrency(cultoData.financeiro.totalDizimos)}
                   </p>
                   <p className="text-sm text-muted-foreground">Total Dizimos</p>
                 </CardContent>
               </Card>
               <Card className="bg-accent/10 border-0">
                 <CardContent className="p-4 text-center">
-                  <Wallet className="w-6 h-6 text-accent-foreground mx-auto mb-2" />
+                  <Wallet aria-hidden="true" className="w-6 h-6 text-accent-foreground mx-auto mb-2" />
                   <p className="text-xl font-bold text-accent-foreground">
-                    R$ {cultoData.financeiro.totalOfertas.toLocaleString()}
+                    {formatCurrency(cultoData.financeiro.totalOfertas)}
                   </p>
                   <p className="text-sm text-muted-foreground">Total Ofertas</p>
                 </CardContent>
@@ -267,19 +271,21 @@ export function CultoDetalheScreen({ onBack, onNavigate }: CultoDetalheScreenPro
             {/* Botoes de Acao */}
             <div className="space-y-3">
               <Button 
+                type="button"
                 variant="outline" 
                 className="w-full h-12 rounded-xl gap-2"
                 onClick={() => onNavigate("registrar-dizimo")}
               >
-                <Plus className="w-5 h-5" />
+                <Plus aria-hidden="true" className="w-5 h-5" />
                 Registrar Dizimo
               </Button>
               <Button 
+                type="button"
                 variant="outline" 
                 className="w-full h-12 rounded-xl gap-2"
                 onClick={() => onNavigate("registrar-oferta")}
               >
-                <Plus className="w-5 h-5" />
+                <Plus aria-hidden="true" className="w-5 h-5" />
                 Registrar Oferta
               </Button>
             </div>
@@ -289,7 +295,7 @@ export function CultoDetalheScreen({ onBack, onNavigate }: CultoDetalheScreenPro
               <CardContent className="p-4 text-center">
                 <p className="text-sm opacity-80 mb-1">Total Geral</p>
                 <p className="text-3xl font-bold">
-                  R$ {(cultoData.financeiro.totalDizimos + cultoData.financeiro.totalOfertas).toLocaleString()}
+                  {formatCurrency(cultoData.financeiro.totalDizimos + cultoData.financeiro.totalOfertas)}
                 </p>
               </CardContent>
             </Card>

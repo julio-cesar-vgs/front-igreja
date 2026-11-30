@@ -1,9 +1,15 @@
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { render, screen, cleanup } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ResponsiveShell } from './responsive-shell'
 
 describe('ResponsiveShell — layout multiplataforma e status offline', () => {
+  afterEach(() => {
+    cleanup()
+    document.documentElement.classList.remove('high-contrast')
+    document.documentElement.style.fontSize = ''
+    Object.defineProperty(window.navigator, 'onLine', { configurable: true, value: true })
+  })
   it('renderiza navegação desktop e permite alternar entre visualização Responsivo e Mobile (375px)', async () => {
     const user = userEvent.setup()
     const onToggle = vi.fn()

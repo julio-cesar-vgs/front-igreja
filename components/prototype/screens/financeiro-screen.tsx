@@ -57,7 +57,7 @@ export function FinanceiroScreen({ onNavigate }: { onNavigate?: (screen: string)
   }
 
   return (
-    <div className="flex flex-col h-screen bg-background text-foreground">
+    <div className="flex flex-col flex-1 min-h-0 bg-background text-foreground">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-primary text-primary-foreground p-4 shadow-md">
         <div className="flex items-center justify-between mb-3">
@@ -65,6 +65,7 @@ export function FinanceiroScreen({ onNavigate }: { onNavigate?: (screen: string)
           <button
             type="button"
             aria-label={showValues ? "Ocultar valores financeiros" : "Mostrar valores financeiros"}
+            aria-pressed={!showValues}
             onClick={() => setShowValues(!showValues)}
             className="min-w-[48px] min-h-[48px] flex items-center justify-center hover:bg-primary-foreground/20 rounded-lg transition"
           >
@@ -92,11 +93,11 @@ export function FinanceiroScreen({ onNavigate }: { onNavigate?: (screen: string)
                 </p>
               </div>
               <div className="bg-white/20 rounded-lg p-2.5">
-                <DollarSign className="w-6 h-6" />
+                <DollarSign aria-hidden="true" className="w-6 h-6" />
               </div>
             </div>
             <div className="flex items-center gap-1 text-success-foreground/80 text-sm">
-              <TrendingUp className="w-4 h-4" />
+              <TrendingUp aria-hidden="true" className="w-4 h-4" />
               <span>+12.5% este mês</span>
             </div>
           </div>
@@ -111,11 +112,11 @@ export function FinanceiroScreen({ onNavigate }: { onNavigate?: (screen: string)
                 </p>
               </div>
               <div className="bg-white/20 rounded-lg p-2.5">
-                <Gift className="w-6 h-6" />
+                <Gift aria-hidden="true" className="w-6 h-6" />
               </div>
             </div>
             <div className="flex items-center gap-1 text-accent-foreground/80 text-sm">
-              <TrendingUp className="w-4 h-4" />
+              <TrendingUp aria-hidden="true" className="w-4 h-4" />
               <span>+5.2% este mês</span>
             </div>
           </div>
@@ -141,10 +142,19 @@ export function FinanceiroScreen({ onNavigate }: { onNavigate?: (screen: string)
 
         {/* Actions */}
         <div className="grid grid-cols-2 gap-2">
-          <Button className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg py-2.5 h-auto font-semibold">
+          <Button
+            type="button"
+            onClick={() => onNavigate?.('registrar-dizimo')}
+            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg py-2.5 h-auto font-semibold"
+          >
             Adicionar Dizimo
           </Button>
-          <Button variant="outline" className="border-primary text-primary hover:bg-primary/10 rounded-lg py-2.5 h-auto font-semibold">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onNavigate?.('registrar-oferta')}
+            className="border-primary text-primary hover:bg-primary/10 rounded-lg py-2.5 h-auto font-semibold"
+          >
             Adicionar Oferta
           </Button>
         </div>
@@ -168,11 +178,13 @@ export function FinanceiroScreen({ onNavigate }: { onNavigate?: (screen: string)
                   >
                     {tx.tipo === 'DIZIMO' ? (
                       <DollarSign
-                        className={`w-6 h-6 ${tx.tipo === 'DIZIMO' ? 'text-success' : 'text-accent'}`}
+                        aria-hidden="true"
+                        className="w-6 h-6 text-success"
                       />
                     ) : (
                       <Gift
-                        className={`w-6 h-6 ${tx.tipo === 'DIZIMO' ? 'text-success' : 'text-accent'}`}
+                        aria-hidden="true"
+                        className="w-6 h-6 text-accent"
                       />
                     )}
                   </div>
@@ -192,23 +204,18 @@ export function FinanceiroScreen({ onNavigate }: { onNavigate?: (screen: string)
             ))}
           </div>
         </div>
-
-        {/* Bottom spacing */}
-        <div className="h-6" />
       </div>
 
       {/* Action Button */}
-      <div className="fixed bottom-20 left-4 right-4">
+      <div className="sticky bottom-0 z-10 bg-background/95 backdrop-blur border-t border-border p-4">
         <Button
+          type="button"
           onClick={() => onNavigate?.('conferencia')}
           className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg py-3 h-auto text-base font-semibold"
         >
           Conferir Financeiro
         </Button>
       </div>
-
-      {/* Bottom spacing for navigation */}
-      <div className="h-24" />
     </div>
   )
 }

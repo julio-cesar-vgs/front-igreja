@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
+import { Loader2 } from 'lucide-react'
 import { ResponsiveShell } from '@/components/prototype/responsive-shell'
 import { LoginScreen } from '@/components/prototype/screens/login-screen'
 import { DashboardScreen } from '@/components/prototype/screens/dashboard-screen'
@@ -25,19 +26,79 @@ export type ScreenType =
 /**
  * Aplicação Web Oficial da Igreja Ipiranga (Next.js):
  * - Rota raiz `/` (porta 3000) abre como aplicação Web de produção (Desktop / Tablet / Mobile).
- * - Sem moldura de celular (PhoneFrame) e sem cabeçalhos de protótipo de teste.
- * - Integra autenticação, dashboard de gestão congregacional, cultos, membros e financeiro.
+ * - Valida sessão via BFF `/api/proxy/auth/me` (com tentativa de refresh em `/api/auth/refresh`).
+ * - Logout revoga a sessão via `POST /api/auth/logout`.
  * - Suporte completo a Acessibilidade WCAG 2.2 AA (Alto Contraste e Fonte A+) e modo offline.
  */
 export default function WebAppPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isCheckingSession, setIsCheckingSession] = useState(true)
   const [currentScreen, setCurrentScreen] = useState<ScreenType>('dashboard')
 
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function validateSession() {
+      try {
+        const res = await fetch('/api/proxy/auth/me', {
+          method: 'GET',
+          credentials: 'same-origin',
+          signal: controller.signal,
+        })
+
+        if (res.ok) {
+          setIsAuthenticated(true)
+          return
+        }
+
+        if (res.status === 401) {
+          const refreshRes = await fetch('/api/auth/refresh', {
+            method: 'POST',
+            credentials: 'same-origin',
+            signal: controller.signal,
+          })
+          if (refreshRes.ok) {
+            setIsAuthenticated(true)
+            return
+          }
+        }
+
+        setIsAuthenticated(false)
+      } catch {
+        if (!controller.signal.aborted) {
+          setIsAuthenticated(false)
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsCheckingSession(false)
+        }
+      }
+    }
+
+    validateSession()
+    return () => controller.abort()
+  }, [])
+
+  const handleLogout = useCallback(async () => {
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+      })
+    } finally {
+      setIsAuthenticated(false)
+      setCurrentScreen('dashboard')
+    }
+  }, [])
+
   const handleNavigate = (screen: string) => {
+    if (screen === 'login') {
+      void handleLogout()
+      return
+    }
     const map: Record<string, ScreenType> = {
       home: 'dashboard',
       dashboard: 'dashboard',
-      login: 'login',
       cultos: 'cultos',
       'novo-culto': 'cultos',
       'culto-detalhe': 'culto-detalhe',
@@ -91,6 +152,17 @@ export default function WebAppPage() {
     }
   }
 
+  if (isCheckingSession) {
+    return (
+      <main className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div role="status" className="flex items-center gap-3 text-muted-foreground">
+          <Loader2 aria-hidden="true" className="w-5 h-5 animate-spin text-primary" />
+          <span className="text-sm font-medium">Verificando sessão...</span>
+        </div>
+      </main>
+    )
+  }
+
   // Se não estiver autenticado, exibe a tela de login com layout limpo e responsivo
   if (!isAuthenticated) {
     return (
@@ -103,10 +175,15 @@ export default function WebAppPage() {
   }
 
   return (
-    <ResponsiveShell activeTab={activeTab} onTabChange={handleNavigate} previewMode="responsive">
+    <ResponsiveShell
+      activeTab={activeTab}
+      onTabChange={handleNavigate}
+      previewMode="responsive"
+      onLogout={handleLogout}
+    >
       <main className="flex-1 w-full p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
         <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden min-h-[640px] flex flex-col">
-          <div className="flex-1">{renderScreen()}</div>
+          <div className="flex-1 min-h-0 flex flex-col">{renderScreen()}</div>
           {currentScreen !== 'membro-detalhe' && (
             <div className="md:hidden">
               <BottomNavigation activeTab={activeTab} onTabChange={handleNavigate} />

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ConferenciaScreen } from './conferencia-screen'
@@ -102,5 +102,20 @@ describe('ConferenciaScreen', () => {
 
     // valor > total → "Excesso"
     expect(screen.getByText('Excesso')).toBeInTheDocument()
+  })
+
+  it('interpreta corretamente valores monetários em formato pt-BR (ex: 15.650,50 e 1.200,50)', async () => {
+    const user = userEvent.setup()
+    render(<ConferenciaScreen {...defaultProps} />)
+
+    const input = screen.getByLabelText(/Valor Conferido/i)
+    await user.clear(input)
+    await user.type(input, '15.650,50')
+    expect(screen.getByText('Conferência OK')).toBeInTheDocument()
+
+    await user.clear(input)
+    await user.type(input, '1.200,50')
+    expect(screen.getByText(/R\$\s*1\.200,50/)).toBeInTheDocument()
+    expect(screen.getByText('Divergência Detectada')).toBeInTheDocument()
   })
 })

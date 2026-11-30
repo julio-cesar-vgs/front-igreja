@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { Home, Church, Users, Wallet, WifiOff, Monitor, Smartphone, Contrast, Type } from 'lucide-react'
+import { Home, Church, Users, Wallet, WifiOff, Monitor, Smartphone, Contrast, Type, LogOut } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface ResponsiveShellProps {
@@ -9,6 +9,7 @@ interface ResponsiveShellProps {
   onTabChange: (tab: string) => void
   previewMode?: 'responsive' | 'mobile-frame'
   onTogglePreviewMode?: (mode: 'responsive' | 'mobile-frame') => void
+  onLogout?: () => void
   children: React.ReactNode
 }
 
@@ -30,6 +31,7 @@ export function ResponsiveShell({
   onTabChange,
   previewMode = 'responsive',
   onTogglePreviewMode,
+  onLogout,
   children,
 }: ResponsiveShellProps) {
   const [isOffline, setIsOffline] = useState(false)
@@ -37,14 +39,18 @@ export function ResponsiveShell({
   const [largeFont, setLargeFont] = useState(false)
 
   useEffect(() => {
-    if (typeof document !== 'undefined') {
-      document.documentElement.classList.toggle('high-contrast', highContrast)
+    if (typeof document === 'undefined') return
+    document.documentElement.classList.toggle('high-contrast', highContrast)
+    return () => {
+      document.documentElement.classList.remove('high-contrast')
     }
   }, [highContrast])
 
   useEffect(() => {
-    if (typeof document !== 'undefined') {
-      document.documentElement.style.fontSize = largeFont ? '115%' : ''
+    if (typeof document === 'undefined') return
+    document.documentElement.style.fontSize = largeFont ? '115%' : ''
+    return () => {
+      document.documentElement.style.fontSize = ''
     }
   }, [largeFont])
 
@@ -176,9 +182,19 @@ export function ResponsiveShell({
               </button>
             </>
           )}
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border bg-background text-foreground border-border hover:bg-muted"
+            >
+              <LogOut aria-hidden="true" className="w-4 h-4" />
+              Sair
+            </button>
+          )}
         </div>
 
-        <div className="flex-1 min-h-0">{children}</div>
+        <div className="flex-1 min-h-0 flex flex-col">{children}</div>
       </div>
     </div>
   )

@@ -5,6 +5,24 @@ import { ArrowLeft, AlertCircle, CheckCircle2, DollarSign, Gift } from 'lucide-r
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
+/**
+ * Converte string monetária em formato pt-BR (ex: "1.200,50") ou decimal ("15650.50") para número.
+ */
+export function parsePtBrCurrency(raw: string): number {
+  const cleaned = raw.trim().replace(/[^\d.,-]/g, '')
+  if (!cleaned) return 0
+
+  let normalized = cleaned
+  if (cleaned.includes(',')) {
+    normalized = cleaned.replace(/\./g, '').replace(',', '.')
+  } else if ((cleaned.match(/\./g) || []).length > 1) {
+    normalized = cleaned.replace(/\./g, '')
+  }
+
+  const parsed = Number.parseFloat(normalized)
+  return Number.isFinite(parsed) ? parsed : 0
+}
+
 export function ConferenciaScreen({ onBack }: { onBack: () => void }) {
   const [valorConferido, setValorConferido] = useState('15650.50')
 
@@ -14,7 +32,7 @@ export function ConferenciaScreen({ onBack }: { onBack: () => void }) {
     totalCalculado: 15650.50,
   }
 
-  const valor = parseFloat(valorConferido.replace(',', '.')) || 0
+  const valor = parsePtBrCurrency(valorConferido)
   const diferenca = valor - dados.totalCalculado
   const status = Math.abs(diferenca) < 0.01 ? 'CONFERIDO' : 'DIVERGENTE'
 
@@ -26,7 +44,7 @@ export function ConferenciaScreen({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-background text-foreground">
+    <div className="flex flex-col flex-1 min-h-0 bg-background text-foreground">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-primary text-primary-foreground p-4 flex items-center gap-3 shadow-md">
         <button
@@ -51,9 +69,9 @@ export function ConferenciaScreen({ onBack }: { onBack: () => void }) {
           }`}
         >
           {status === 'CONFERIDO' ? (
-            <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />
+            <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />
           ) : (
-            <AlertCircle className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
+            <AlertCircle aria-hidden="true" className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
           )}
           <div>
             <p className={`font-semibold ${status === 'CONFERIDO' ? 'text-success' : 'text-warning'}`}>
@@ -73,14 +91,14 @@ export function ConferenciaScreen({ onBack }: { onBack: () => void }) {
           <div className="bg-card border border-border rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2">
-                <DollarSign className="w-5 h-5 text-success" />
+                <DollarSign aria-hidden="true" className="w-5 h-5 text-success" />
                 <span className="text-foreground font-medium">Dízimos</span>
               </div>
               <span className="text-foreground font-bold">{formatCurrency(dados.dizimosCalculado)}</span>
             </div>
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2">
-                <Gift className="w-5 h-5 text-accent" />
+                <Gift aria-hidden="true" className="w-5 h-5 text-accent" />
                 <span className="text-foreground font-medium">Ofertas</span>
               </div>
               <span className="text-foreground font-bold">{formatCurrency(dados.ofertasCalculado)}</span>
@@ -94,13 +112,18 @@ export function ConferenciaScreen({ onBack }: { onBack: () => void }) {
 
         {/* Valor Conferido */}
         <div className="space-y-2">
-          <label className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
+          <label
+            htmlFor="valor-conferido"
+            className="text-sm font-bold uppercase tracking-wide text-muted-foreground block"
+          >
             Valor Conferido (Digite o total do dinheiro contado)
           </label>
           <div className="relative">
-            <DollarSign className="absolute left-3 top-3.5 w-5 h-5 text-muted-foreground" />
+            <DollarSign aria-hidden="true" className="absolute left-3 top-3.5 w-5 h-5 text-muted-foreground" />
             <Input
+              id="valor-conferido"
               type="text"
+              inputMode="decimal"
               value={valorConferido}
               onChange={(e) => setValorConferido(e.target.value)}
               placeholder="0,00"
@@ -108,7 +131,7 @@ export function ConferenciaScreen({ onBack }: { onBack: () => void }) {
             />
           </div>
           <p className="text-xs text-muted-foreground mt-2">
-            Use ponto ou vírgula como separador decimal
+            Use ponto ou vírgula como separador decimal (ex: 1.200,50)
           </p>
         </div>
 
@@ -140,23 +163,25 @@ export function ConferenciaScreen({ onBack }: { onBack: () => void }) {
 
         {/* Observações */}
         <div className="space-y-2">
-          <label className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
+          <label
+            htmlFor="observacoes-conferencia"
+            className="text-sm font-bold uppercase tracking-wide text-muted-foreground block"
+          >
             Observações (Opcional)
           </label>
           <textarea
+            id="observacoes-conferencia"
             placeholder="Ex: Faltaram alguns trocados, valor já descontado..."
             className="w-full bg-card border border-border rounded-lg p-3 text-foreground placeholder:text-muted-foreground/50 text-base focus:border-primary focus:outline-none"
             rows={3}
           />
         </div>
-
-        {/* Bottom spacing */}
-        <div className="h-6" />
       </div>
 
       {/* Action Buttons */}
-      <div className="fixed bottom-20 left-4 right-4 flex gap-2">
+      <div className="sticky bottom-0 z-10 bg-background/95 backdrop-blur border-t border-border p-4 flex gap-2">
         <Button
+          type="button"
           variant="outline"
           className="flex-1 border-border text-foreground hover:bg-secondary rounded-lg py-3 h-auto text-base font-semibold"
           onClick={onBack}
@@ -164,6 +189,7 @@ export function ConferenciaScreen({ onBack }: { onBack: () => void }) {
           Cancelar
         </Button>
         <Button
+          type="button"
           className={`flex-1 rounded-lg py-3 h-auto text-base font-semibold text-white ${
             status === 'CONFERIDO'
               ? 'bg-success hover:bg-success/90'
@@ -173,9 +199,6 @@ export function ConferenciaScreen({ onBack }: { onBack: () => void }) {
           {status === 'CONFERIDO' ? 'Confirmar' : 'Conferir Mesmo Assim'}
         </Button>
       </div>
-
-      {/* Bottom spacing for navigation */}
-      <div className="h-24" />
     </div>
   )
 }
