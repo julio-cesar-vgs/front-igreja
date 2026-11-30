@@ -1,4 +1,4 @@
-import { apiRequest, generateIdempotencyKey } from './api-client'
+import { ApiError, apiRequest, generateIdempotencyKey } from './api-client'
 
 /**
  * Operação de escrita enfileirada quando o navegador está offline ou instável.
@@ -113,6 +113,24 @@ export async function removeOfflineOperation(id: string): Promise<void> {
   }
 }
 
+async function updateOfflineOperation(op: WebOfflineOperation): Promise<void> {
+  if (!hasIndexedDb()) {
+    memoryFallback = memoryFallback.map((item) => (item.id === op.id ? op : item))
+    return
+  }
+  const db = await openDb()
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite')
+      tx.objectStore(STORE_NAME).put(op)
+      tx.oncomplete = () => resolve()
+      tx.onerror = () => reject(tx.error)
+    })
+  } finally {
+    db.close()
+  }
+}
+
 /** Reenvia em ordem FIFO as operações pendentes preservando {@code Idempotency-Key} com lock contra concorrência. */
 export async function flushOfflineQueue(): Promise<{ synced: number; failed: number }> {
   if (activeFlush) {
@@ -135,7 +153,21 @@ export async function flushOfflineQueue(): Promise<{ synced: number; failed: num
         })
         await removeOfflineOperation(op.id)
         synced++
-      } catch {
+      } catch (err) {
+        const lastError = err instanceof Error ? err.message : 'Erro desconhecido'
+        if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+          await updateOfflineOperation({
+            ...op,
+            status: err.status === 409 ? 'CONFLITO' : 'ERRO',
+            lastError,
+          })
+        } else {
+          await updateOfflineOperation({
+            ...op,
+            retryCount: op.retryCount + 1,
+            lastError,
+          })
+        }
         failed++
       }
     }
@@ -147,7 +179,8 @@ export async function flushOfflineQueue(): Promise<{ synced: number; failed: num
   return activeFlush
 }
 
-/** Limpa apenas o fallback de memória em testes unitários. */
+/** Limpa o fallback de memória e eventual lock pendente em testes unitários. */
 export function _resetOfflineQueueForTests(): void {
   memoryFallback = []
+  activeFlush = null
 }
