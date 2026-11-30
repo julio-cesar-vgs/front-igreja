@@ -93,9 +93,9 @@ export function ResponsiveShell({
                   aria-current={active ? 'page' : undefined}
                   onClick={() => onTabChange(item.id)}
                   className={cn(
-                    'flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium min-h-[48px] transition-colors text-left',
+                    'flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium min-h-[48px] transition-all duration-150 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
                     active
-                      ? 'bg-sidebar-primary text-sidebar-primary-foreground font-semibold'
+                      ? 'bg-sidebar-primary text-sidebar-primary-foreground font-semibold shadow-xs'
                       : 'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
                   )}
                 >
@@ -120,17 +120,17 @@ export function ResponsiveShell({
           </div>
         )}
 
-        <div data-no-print="true" className="flex flex-wrap items-center justify-end gap-2 px-4 py-2 border-b border-border bg-card">
+        <div data-no-print="true" className="flex flex-wrap items-center justify-end gap-2 px-4 py-2.5 border-b border-border/80 bg-card/95 backdrop-blur">
           <span className="text-xs text-muted-foreground mr-auto">Visualização & Acessibilidade:</span>
           <button
             type="button"
             aria-pressed={highContrast}
             onClick={() => setHighContrast((v) => !v)}
             className={cn(
-              'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border',
+              'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               highContrast
                 ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-background text-foreground border-border hover:bg-muted',
+                : 'bg-background text-foreground border-border/80 hover:bg-muted/60',
             )}
           >
             <Contrast aria-hidden="true" className="w-4 h-4" />
@@ -141,10 +141,10 @@ export function ResponsiveShell({
             aria-pressed={largeFont}
             onClick={() => setLargeFont((v) => !v)}
             className={cn(
-              'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border',
+              'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               largeFont
                 ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-background text-foreground border-border hover:bg-muted',
+                : 'bg-background text-foreground border-border/80 hover:bg-muted/60',
             )}
           >
             <Type aria-hidden="true" className="w-4 h-4" />
@@ -157,10 +157,10 @@ export function ResponsiveShell({
                 aria-pressed={previewMode === 'responsive'}
                 onClick={() => onTogglePreviewMode('responsive')}
                 className={cn(
-                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border',
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   previewMode === 'responsive'
                     ? 'bg-primary text-primary-foreground border-primary'
-                    : 'bg-background text-foreground border-border hover:bg-muted',
+                    : 'bg-background text-foreground border-border/80 hover:bg-muted/60',
                 )}
               >
                 <Monitor aria-hidden="true" className="w-4 h-4" />
@@ -171,10 +171,10 @@ export function ResponsiveShell({
                 aria-pressed={previewMode === 'mobile-frame'}
                 onClick={() => onTogglePreviewMode('mobile-frame')}
                 className={cn(
-                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border',
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   previewMode === 'mobile-frame'
                     ? 'bg-primary text-primary-foreground border-primary'
-                    : 'bg-background text-foreground border-border hover:bg-muted',
+                    : 'bg-background text-foreground border-border/80 hover:bg-muted/60',
                 )}
               >
                 <Smartphone aria-hidden="true" className="w-4 h-4" />
@@ -186,7 +186,7 @@ export function ResponsiveShell({
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border bg-background text-foreground border-border hover:bg-muted"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium min-h-[40px] border border-border/80 bg-background text-foreground hover:bg-muted/60 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <LogOut aria-hidden="true" className="w-4 h-4" />
               Sair

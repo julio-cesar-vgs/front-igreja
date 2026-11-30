@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: 'Igreja Ipiranga - Sistema de Gestao',
   description: 'Sistema de gestao para igrejas evangelicas - Cultos, Membros e Financeiro',
-  generator: 'v0.app',
+  generator: 'Igreja Ipiranga',
   icons: {
     icon: [
       {

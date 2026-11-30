@@ -85,157 +85,161 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
   }
 
   return (
-    <div className="min-h-full bg-gradient-to-b from-primary/5 to-background flex flex-col">
-      {/* Header com Logo */}
-      <div className="flex-1 flex flex-col items-center justify-center px-6 pt-8 pb-4">
-        <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mb-6">
-          <Church aria-hidden="true" className="w-12 h-12 text-primary" />
-        </div>
-        <h1 className="text-2xl font-bold text-foreground text-center">
-          Igreja Ipiranga
-        </h1>
-        <p className="text-base text-muted-foreground mt-2 text-center">
-          Sistema de Gestao
-        </p>
-      </div>
-
-      {/* Formulario */}
-      <form onSubmit={handleSubmit} noValidate className="px-6 pb-8 space-y-6">
-        {serverError && (
-          <div
-            role="alert"
-            className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
-          >
-            {serverError}
+    <div className="min-h-full bg-background flex flex-col justify-center px-4 sm:px-6 py-8">
+      <div className="w-full max-w-md mx-auto rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs">
+        {/* Header com Logo */}
+        <div className="flex flex-col items-center justify-center pb-6">
+          <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-4">
+            <Church aria-hidden="true" className="w-8 h-8 text-primary" />
           </div>
-        )}
-
-        {/* Campo Email */}
-        <div className="space-y-2">
-          <Label htmlFor="email" className="text-base font-medium">
-            E-mail
-          </Label>
-          <Input
-            id="email"
-            type="email"
-            placeholder="seu@email.com"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value)
-              if (errors.email) setErrors({ ...errors, email: undefined })
-              if (serverError) setServerError(null)
-            }}
-            aria-invalid={Boolean(errors.email)}
-            aria-describedby={errors.email ? "email-error" : undefined}
-            className={cn(
-              "h-14 text-lg px-4 rounded-xl",
-              errors.email && "border-destructive focus-visible:ring-destructive"
-            )}
-            autoComplete="email"
-          />
-          {errors.email && (
-            <p id="email-error" className="text-sm text-destructive font-medium">
-              {errors.email}
-            </p>
-          )}
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground text-center">
+            Igreja Ipiranga
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1 text-center">
+            Sistema de Gestao
+          </p>
         </div>
 
-        {/* Campo Senha */}
-        <div className="space-y-2">
-          <Label htmlFor="password" className="text-base font-medium">
-            Senha
-          </Label>
-          <div className="relative">
+        {/* Formulario */}
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          {serverError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+            >
+              {serverError}
+            </div>
+          )}
+
+          {/* Campo Email */}
+          <div className="space-y-1.5">
+            <Label htmlFor="email" className="text-sm font-medium">
+              E-mail
+            </Label>
             <Input
-              id="password"
-              type={showPassword ? "text" : "password"}
-              placeholder="Digite sua senha"
-              value={password}
+              id="email"
+              type="email"
+              placeholder="seu@email.com"
+              value={email}
               onChange={(e) => {
-                setPassword(e.target.value)
-                if (errors.password) setErrors({ ...errors, password: undefined })
+                setEmail(e.target.value)
+                if (errors.email) setErrors({ ...errors, email: undefined })
                 if (serverError) setServerError(null)
               }}
-              aria-invalid={Boolean(errors.password)}
-              aria-describedby={errors.password ? "password-error" : undefined}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? "email-error" : undefined}
               className={cn(
-                "h-14 text-lg px-4 pr-12 rounded-xl",
-                errors.password && "border-destructive focus-visible:ring-destructive"
+                "h-12 text-base px-3.5 rounded-lg border-border/80 transition-colors duration-150",
+                errors.email && "border-destructive focus-visible:ring-destructive"
               )}
-              autoComplete="current-password"
+              autoComplete="email"
             />
+            {errors.email && (
+              <p id="email-error" className="text-sm text-destructive font-medium">
+                {errors.email}
+              </p>
+            )}
+          </div>
+
+          {/* Campo Senha */}
+          <div className="space-y-1.5">
+            <Label htmlFor="password" className="text-sm font-medium">
+              Senha
+            </Label>
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Digite sua senha"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                  if (errors.password) setErrors({ ...errors, password: undefined })
+                  if (serverError) setServerError(null)
+                }}
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={errors.password ? "password-error" : undefined}
+                className={cn(
+                  "h-12 text-base px-3.5 pr-12 rounded-lg border-border/80 transition-colors duration-150",
+                  errors.password && "border-destructive focus-visible:ring-destructive"
+                )}
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1.5 rounded-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? (
+                  <EyeOff aria-hidden="true" className="w-4 h-4" />
+                ) : (
+                  <Eye aria-hidden="true" className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+            {errors.password && (
+              <p id="password-error" className="text-sm text-destructive font-medium">
+                {errors.password}
+              </p>
+            )}
+          </div>
+
+          {/* Link Esqueci Senha */}
+          <div className="flex justify-end">
             <button
               type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
-              aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-              aria-pressed={showPassword}
+              className="text-primary font-medium text-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
             >
-              {showPassword ? (
-                <EyeOff aria-hidden="true" className="w-5 h-5" />
-              ) : (
-                <Eye aria-hidden="true" className="w-5 h-5" />
-              )}
+              Esqueci minha senha
             </button>
           </div>
-          {errors.password && (
-            <p id="password-error" className="text-sm text-destructive font-medium">
-              {errors.password}
-            </p>
-          )}
-        </div>
 
-        {/* Link Esqueci Senha */}
-        <button
-          type="button"
-          className="text-primary font-medium text-base hover:underline"
-        >
-          Esqueci minha senha
-        </button>
+          {/* Botao Entrar */}
+          <Button
+            type="submit"
+            disabled={isLoading}
+            className="w-full h-12 text-base font-semibold rounded-lg transition-all duration-150 active:scale-[0.98]"
+            size="lg"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 aria-hidden="true" className="w-4 h-4 mr-2 animate-spin" />
+                Entrando...
+              </>
+            ) : (
+              "Entrar"
+            )}
+          </Button>
 
-        {/* Botao Entrar */}
-        <Button
-          type="submit"
-          disabled={isLoading}
-          className="w-full h-14 text-lg font-semibold rounded-xl mt-4"
-          size="lg"
-        >
-          {isLoading ? (
-            <>
-              <Loader2 aria-hidden="true" className="w-5 h-5 mr-2 animate-spin" />
-              Entrando...
-            </>
-          ) : (
-            "Entrar"
-          )}
-        </Button>
-
-        {/* Divisor */}
-        <div className="relative py-4">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-border" />
+          {/* Divisor */}
+          <div className="relative py-2">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border/80" />
+            </div>
+            <div className="relative flex justify-center">
+              <span className="bg-card px-3 text-xs uppercase tracking-wider text-muted-foreground">
+                ou
+              </span>
+            </div>
           </div>
-          <div className="relative flex justify-center">
-            <span className="bg-background px-4 text-sm text-muted-foreground">
-              ou
-            </span>
-          </div>
-        </div>
 
-        {/* Criar Conta */}
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full h-14 text-lg font-semibold rounded-xl"
-          size="lg"
-        >
-          Criar nova conta
-        </Button>
-      </form>
+          {/* Criar Conta */}
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full h-12 text-base font-medium rounded-lg border-border/80 hover:bg-muted/50 transition-all duration-150 active:scale-[0.98]"
+            size="lg"
+          >
+            Criar nova conta
+          </Button>
+        </form>
+      </div>
 
       {/* Footer */}
-      <div className="px-6 pb-20 pt-4 text-center">
-        <p className="text-sm text-muted-foreground">
+      <div className="px-6 pt-6 pb-8 text-center">
+        <p className="text-xs text-muted-foreground font-mono">
           Versao 1.0.0
         </p>
       </div>
