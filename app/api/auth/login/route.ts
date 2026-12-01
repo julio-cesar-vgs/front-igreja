@@ -4,10 +4,16 @@ import { fetchWithTimeout, verifySameOriginMutation } from '@/lib/bff-security'
 
 const BACKEND_URL = process.env.BACKEND_API_URL || 'http://localhost:8080'
 
-const loginSchema = z.object({
-  email: z.string().trim().email('E-mail inválido.'),
-  senha: z.string().min(6, 'Senha deve ter pelo menos 6 caracteres.'),
-})
+const loginSchema = z
+  .object({
+    email: z.string().trim().email('E-mail inválido.'),
+    senha: z.string().min(6, 'Senha deve ter pelo menos 6 caracteres.').optional(),
+    password: z.string().min(6, 'Senha deve ter pelo menos 6 caracteres.').optional(),
+  })
+  .refine((data) => Boolean(data.senha || data.password), {
+    message: 'Senha deve ter pelo menos 6 caracteres.',
+    path: ['senha'],
+  })
 
 /**
  * Route Handler BFF de login.
@@ -33,7 +39,10 @@ export async function POST(req: NextRequest) {
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(parsed.data),
+        body: JSON.stringify({
+          email: parsed.data.email,
+          password: parsed.data.password ?? parsed.data.senha,
+        }),
       },
       10_000,
     )

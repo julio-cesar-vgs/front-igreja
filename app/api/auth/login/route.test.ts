@@ -66,6 +66,13 @@ describe('BFF /api/auth/login', () => {
 
     const res = await POST(req)
     expect(res.status).toBe(200)
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/api/v1/auth/login'),
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ email: 'pastor@ipiranga.org', password: 'password123' }),
+      }),
+    )
     expect(res.headers.get('Cache-Control')).toBe('no-store')
     expect(await res.json()).toEqual({ authenticated: true, expiresIn: 1200 })
 
