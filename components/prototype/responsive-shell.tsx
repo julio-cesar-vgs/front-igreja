@@ -208,7 +208,7 @@ export function ResponsiveShell({
             })}
           </nav>
 
-          <div className="pt-3 border-t border-sidebar-border space-y-2">
+          <div className="pt-3 pb-10 border-t border-sidebar-border space-y-2">
             <div className="px-2 py-1.5 rounded-lg bg-sidebar-accent/40">
               <p className="text-xs font-medium text-sidebar-foreground">Governança 4 olhos</p>
               <p className="text-[11px] text-sidebar-foreground/70">

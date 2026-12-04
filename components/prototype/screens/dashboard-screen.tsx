@@ -178,11 +178,13 @@ export function DashboardScreen({ onNavigate, privacyMode = false }: DashboardSc
               <span className="text-sm font-medium text-muted-foreground">Membros Ativos</span>
               <Users aria-hidden="true" className="w-4 h-4 text-primary shrink-0" />
             </div>
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="text-3xl font-semibold text-foreground kpi-tabular">156</p>
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
+            <div className="flex items-baseline justify-between gap-3 flex-wrap">
+              <p className="text-2xl xl:text-3xl font-semibold text-foreground kpi-tabular whitespace-nowrap">
+                156
+              </p>
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-primary whitespace-nowrap">
                 <span>Rol completo</span>
-                <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
+                <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
               </span>
             </div>
           </div>
@@ -205,13 +207,13 @@ export function DashboardScreen({ onNavigate, privacyMode = false }: DashboardSc
               <span className="text-sm font-medium text-muted-foreground">Este Mes</span>
               <Wallet aria-hidden="true" className="w-4 h-4 text-success-ink shrink-0" />
             </div>
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="text-3xl font-semibold text-foreground kpi-tabular">
+            <div className="flex items-baseline justify-between gap-3 flex-wrap">
+              <p className="text-2xl xl:text-3xl font-semibold text-foreground kpi-tabular whitespace-nowrap">
                 {privacyMode ? '••••••••' : 'R$ 12.450'}
               </p>
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-success-ink">
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-success-ink whitespace-nowrap">
                 <span>Livro-caixa</span>
-                <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
+                <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />
               </span>
             </div>
           </div>

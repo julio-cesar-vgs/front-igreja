@@ -17,6 +17,7 @@ coverage/
 .DS_Store
 *.tsbuildinfo
 .hallmark/
+.stitch/
 
 prototipo
 

@@ -139,13 +139,13 @@ export function CultoDetalheScreen({ onBack, onNavigate }: CultoDetalheScreenPro
             </div>
             <div className="px-4 py-3 flex sm:block items-baseline justify-between">
               <p className="text-xs font-medium text-muted-foreground">Dizimos</p>
-              <p className="text-xl sm:text-2xl font-semibold text-success-ink kpi-tabular sm:mt-1">
+              <p className="text-xl sm:text-2xl font-semibold text-success-ink kpi-tabular whitespace-nowrap sm:mt-1">
                 {formatCurrency(cultoData.financeiro.totalDizimos)}
               </p>
             </div>
             <div className="px-4 py-3 flex sm:block items-baseline justify-between">
               <p className="text-xs font-medium text-muted-foreground">Ofertas</p>
-              <p className="text-xl sm:text-2xl font-semibold text-brand-gold-ink kpi-tabular sm:mt-1">
+              <p className="text-xl sm:text-2xl font-semibold text-brand-gold-ink kpi-tabular whitespace-nowrap sm:mt-1">
                 {formatCurrency(cultoData.financeiro.totalOfertas)}
               </p>
             </div>

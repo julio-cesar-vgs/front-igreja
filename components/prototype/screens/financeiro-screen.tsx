@@ -145,7 +145,7 @@ export function FinanceiroScreen({
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-muted-foreground text-sm font-medium">Dízimos</p>
-                  <p className="text-2xl sm:text-3xl font-semibold text-foreground kpi-tabular mt-1">
+                  <p className="text-2xl xl:text-3xl font-semibold text-foreground kpi-tabular whitespace-nowrap mt-1">
                     {showValues ? formatCurrency(financeiro.dizimosTotal) : '••••••••'}
                   </p>
                 </div>
@@ -164,7 +164,7 @@ export function FinanceiroScreen({
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-muted-foreground text-sm font-medium">Ofertas</p>
-                  <p className="text-2xl sm:text-3xl font-semibold text-foreground kpi-tabular mt-1">
+                  <p className="text-2xl xl:text-3xl font-semibold text-foreground kpi-tabular whitespace-nowrap mt-1">
                     {showValues ? formatCurrency(financeiro.ofertasTotal) : '••••••••'}
                   </p>
                 </div>
@@ -181,7 +181,7 @@ export function FinanceiroScreen({
             {/* Total Recebido */}
             <div className="p-5 sm:p-6 space-y-3 bg-muted/25">
               <p className="text-muted-foreground text-sm font-medium">Total Recebido</p>
-              <p className="text-2xl sm:text-3xl font-semibold text-primary kpi-tabular">
+              <p className="text-2xl xl:text-3xl font-semibold text-primary kpi-tabular whitespace-nowrap">
                 {showValues
                   ? formatCurrency(financeiro.dizimosTotal + financeiro.ofertasTotal)
                   : '••••••••'}
