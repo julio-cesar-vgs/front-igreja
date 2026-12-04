@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
+import { WebVitalsReporter } from '@/components/telemetry/web-vitals-reporter'
 import './globals.css'
 
 const inter = Inter({ 
@@ -12,15 +13,15 @@ const inter = Inter({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  maximumScale: 5,
+  userScalable: true,
   themeColor: '#2563eb',
 }
 
 export const metadata: Metadata = {
   title: 'Igreja Ipiranga - Sistema de Gestao',
   description: 'Sistema de gestao para igrejas evangelicas - Cultos, Membros e Financeiro',
-  generator: 'v0.app',
+  generator: 'Igreja Ipiranga',
   icons: {
     icon: [
       {
@@ -49,6 +50,7 @@ export default function RootLayout({
     <html lang="pt-BR" className="bg-background">
       <body className={`${inter.variable} font-sans antialiased min-h-screen`}>
         {children}
+        <WebVitalsReporter />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

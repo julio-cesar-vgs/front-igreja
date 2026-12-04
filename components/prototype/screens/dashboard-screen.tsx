@@ -3,14 +3,15 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { 
-  Users, 
-  Wallet, 
-  Church, 
+import {
+  Users,
+  Wallet,
+  Church,
   TrendingUp,
   ChevronRight,
   Calendar,
-  Bell
+  Bell,
+  ArrowUpRight,
 } from "lucide-react"
 
 interface DashboardScreenProps {
@@ -20,160 +21,234 @@ interface DashboardScreenProps {
 export function DashboardScreen({ onNavigate }: DashboardScreenProps) {
   return (
     <div className="min-h-full bg-background pb-24">
-      {/* Header */}
-      <div className="bg-primary px-6 pt-4 pb-8 rounded-b-3xl">
-        <div className="flex items-center justify-between mb-6">
+      {/* Cabeçalho Editorial Limpo */}
+      <header className="bg-card border-b border-border/80 px-4 sm:px-6 py-5">
+        <div className="max-w-6xl mx-auto flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-primary-foreground/80 text-sm">Bem-vindo,</p>
-            <h1 className="text-xl font-bold text-primary-foreground">Pastor Joao</h1>
+            <p className="text-sm text-muted-foreground">Bem-vindo,</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              Pastor Joao
+            </h1>
           </div>
-          <button className="relative p-2 rounded-full bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors">
-            <Bell className="w-6 h-6 text-primary-foreground" />
-            <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-accent rounded-full" />
-          </button>
-        </div>
-        
-        {/* Igreja Selecionada */}
-        <Card className="bg-primary-foreground/10 border-0">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center">
-                  <Church className="w-5 h-5 text-primary-foreground" />
-                </div>
-                <div>
-                  <p className="font-semibold text-primary-foreground">Igreja Ipiranga - Matriz</p>
-                  <p className="text-sm text-primary-foreground/70">Sede Principal</p>
-                </div>
-              </div>
-              <ChevronRight className="w-5 h-5 text-primary-foreground/50" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
 
-      {/* Cards de Resumo */}
-      <div className="px-6 -mt-4 space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-          {/* Card Membros */}
-          <Card className="shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => onNavigate("membros")}>
-            <CardContent className="p-4">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
-                <Users className="w-5 h-5 text-primary" />
+          <div className="flex items-center justify-between sm:justify-end gap-3">
+            {/* Igreja Selecionada */}
+            <div className="flex items-center gap-3 rounded-xl border border-border/80 bg-background px-3.5 py-2 shadow-xs">
+              <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                <Church aria-hidden="true" className="w-4 h-4 text-primary" />
               </div>
-              <p className="text-2xl font-bold text-foreground">156</p>
-              <p className="text-sm text-muted-foreground">Membros Ativos</p>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-foreground truncate">
+                  Igreja Ipiranga - Matriz
+                </p>
+                <p className="text-xs text-muted-foreground truncate">
+                  Sede Principal
+                </p>
+              </div>
+              <ChevronRight
+                aria-hidden="true"
+                className="w-4 h-4 text-muted-foreground shrink-0"
+              />
+            </div>
+
+            <button
+              type="button"
+              aria-label="Notificações"
+              className="relative min-w-[48px] min-h-[48px] flex items-center justify-center rounded-xl border border-border/80 bg-background hover:bg-muted/60 transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0"
+            >
+              <Bell aria-hidden="true" className="w-5 h-5 text-foreground" />
+              <span className="sr-only">Notificações pendentes</span>
+              <span
+                aria-hidden="true"
+                className="absolute top-2.5 right-2.5 w-2 h-2 bg-primary rounded-full ring-2 ring-background"
+              />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Grade Bento Responsiva */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <section aria-label="Indicadores principais" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Card Membros */}
+          <Card
+            role="button"
+            tabIndex={0}
+            aria-label="Abrir lista de Membros Ativos"
+            className="rounded-xl border border-border/80 bg-card shadow-xs transition-all duration-150 ease-out hover:border-primary/40 hover:shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => onNavigate("membros")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault()
+                onNavigate("membros")
+              }
+            }}
+          >
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Membros Ativos
+                </span>
+                <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Users aria-hidden="true" className="w-4 h-4 text-primary" />
+                </div>
+              </div>
+              <div className="mt-3 flex items-baseline justify-between gap-2">
+                <p className="text-3xl font-semibold tracking-tight text-foreground font-mono tabular-nums">
+                  156
+                </p>
+                <span className="inline-flex items-center gap-0.5 text-xs font-medium text-primary">
+                  Ver lista
+                  <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
+                </span>
+              </div>
             </CardContent>
           </Card>
 
           {/* Card Financeiro */}
-          <Card className="shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => onNavigate("financeiro")}>
-            <CardContent className="p-4">
-              <div className="w-10 h-10 rounded-xl bg-chart-2/20 flex items-center justify-center mb-3">
-                <Wallet className="w-5 h-5 text-chart-2" />
+          <Card
+            role="button"
+            tabIndex={0}
+            aria-label="Abrir módulo Financeiro"
+            className="rounded-xl border border-border/80 bg-card shadow-xs transition-all duration-150 ease-out hover:border-primary/40 hover:shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => onNavigate("financeiro")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault()
+                onNavigate("financeiro")
+              }
+            }}
+          >
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Este Mes
+                </span>
+                <div className="w-9 h-9 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                  <Wallet aria-hidden="true" className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                </div>
               </div>
-              <p className="text-2xl font-bold text-foreground">R$ 12.450</p>
-              <p className="text-sm text-muted-foreground">Este Mes</p>
+              <div className="mt-3 flex items-baseline justify-between gap-2">
+                <p className="text-3xl font-semibold tracking-tight text-foreground font-mono tabular-nums">
+                  R$ 12.450
+                </p>
+                <span className="inline-flex items-center gap-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  Detalhes
+                  <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
+                </span>
+              </div>
             </CardContent>
           </Card>
-        </div>
 
-        {/* Card Crescimento */}
-        <Card className="shadow-sm">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-accent-foreground" />
+          {/* Card Crescimento (Bento wide tile on sm/lg) */}
+          <Card className="sm:col-span-2 rounded-xl border border-border/80 bg-card shadow-xs">
+            <CardContent className="p-5 h-full flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0">
+                  <TrendingUp
+                    aria-hidden="true"
+                    className="w-5 h-5 text-emerald-700 dark:text-emerald-400"
+                  />
                 </div>
                 <div>
-                  <p className="font-semibold text-foreground">Crescimento</p>
-                  <p className="text-sm text-muted-foreground">vs. mes anterior</p>
+                  <p className="text-sm font-semibold text-foreground">Crescimento</p>
+                  <p className="text-xs text-muted-foreground">vs. mes anterior</p>
                 </div>
               </div>
-              <Badge variant="secondary" className="bg-chart-2/20 text-chart-2 font-semibold">
+              <Badge
+                variant="secondary"
+                className="bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 font-mono tabular-nums font-semibold px-2.5 py-1"
+              >
                 +12%
               </Badge>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Proximo Culto */}
-        <div className="pt-2">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold text-foreground">Proximo Culto</h2>
-            <button 
-              onClick={() => onNavigate("cultos")}
-              className="text-primary font-medium text-sm"
-            >
-              Ver todos
-            </button>
-          </div>
-          
-          <Card className="shadow-sm border-l-4 border-l-primary">
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <h3 className="font-semibold text-foreground text-base mb-1">
-                    Culto de Domingo
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-2">
-                    Tema: A Fe que Move Montanhas
-                  </p>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Calendar className="w-4 h-4" />
-                    <span>Domingo, 20/04 as 19h</span>
-                  </div>
-                </div>
-                <Badge className="bg-accent text-accent-foreground font-medium">
-                  Em 2 dias
-                </Badge>
-              </div>
             </CardContent>
           </Card>
-        </div>
+        </section>
 
-        {/* Acoes Rapidas */}
-        <div className="pt-2">
-          <h2 className="text-lg font-semibold text-foreground mb-3">Acoes Rapidas</h2>
-          
-          <div className="grid grid-cols-2 gap-3">
-            <Button 
-              variant="outline" 
-              className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl"
-              onClick={() => onNavigate("novo-culto")}
-            >
-              <Church className="w-6 h-6 text-primary" />
-              <span className="text-sm font-medium">Novo Culto</span>
-            </Button>
-            
-            <Button 
-              variant="outline" 
-              className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl"
-              onClick={() => onNavigate("novo-membro")}
-            >
-              <Users className="w-6 h-6 text-primary" />
-              <span className="text-sm font-medium">Novo Membro</span>
-            </Button>
-            
-            <Button 
-              variant="outline" 
-              className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl"
-              onClick={() => onNavigate("registrar-dizimo")}
-            >
-              <Wallet className="w-6 h-6 text-primary" />
-              <span className="text-sm font-medium">Registrar Dizimo</span>
-            </Button>
-            
-            <Button 
-              variant="outline" 
-              className="h-auto py-4 flex flex-col items-center gap-2 rounded-xl"
-              onClick={() => onNavigate("relatorios")}
-            >
-              <TrendingUp className="w-6 h-6 text-primary" />
-              <span className="text-sm font-medium">Relatorios</span>
-            </Button>
-          </div>
+        {/* Seção Inferior em Bento: Próximo Culto + Ações Rápidas */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Proximo Culto */}
+          <section className="lg:col-span-7 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-foreground">Proximo Culto</h2>
+              <button
+                type="button"
+                onClick={() => onNavigate("cultos")}
+                className="text-primary hover:text-primary/80 font-medium text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md px-1.5 py-0.5"
+              >
+                Ver todos
+              </button>
+            </div>
+
+            <Card className="rounded-xl border border-border/80 border-l-4 border-l-primary bg-card shadow-xs">
+              <CardContent className="p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-foreground text-base mb-1">
+                      Culto de Domingo
+                    </h3>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      Tema: A Fe que Move Montanhas
+                    </p>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Calendar aria-hidden="true" className="w-4 h-4 shrink-0" />
+                      <span>Domingo, 20/04 as 19h</span>
+                    </div>
+                  </div>
+                  <Badge className="bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30 font-medium shrink-0">
+                    Em 2 dias
+                  </Badge>
+                </div>
+              </CardContent>
+            </Card>
+          </section>
+
+          {/* Acoes Rapidas */}
+          <section className="lg:col-span-5 space-y-3">
+            <h2 className="text-base font-semibold text-foreground">Acoes Rapidas</h2>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-auto py-4 px-3 flex flex-col items-center gap-2 rounded-xl border-border/80 bg-card hover:border-primary/40 hover:bg-muted/40 transition-all duration-150 ease-out active:scale-[0.98]"
+                onClick={() => onNavigate("novo-culto")}
+              >
+                <Church aria-hidden="true" className="w-5 h-5 text-primary" />
+                <span className="text-sm font-medium text-foreground">Novo Culto</span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                className="h-auto py-4 px-3 flex flex-col items-center gap-2 rounded-xl border-border/80 bg-card hover:border-primary/40 hover:bg-muted/40 transition-all duration-150 ease-out active:scale-[0.98]"
+                onClick={() => onNavigate("novo-membro")}
+              >
+                <Users aria-hidden="true" className="w-5 h-5 text-primary" />
+                <span className="text-sm font-medium text-foreground">Novo Membro</span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                className="h-auto py-4 px-3 flex flex-col items-center gap-2 rounded-xl border-border/80 bg-card hover:border-primary/40 hover:bg-muted/40 transition-all duration-150 ease-out active:scale-[0.98]"
+                onClick={() => onNavigate("registrar-dizimo")}
+              >
+                <Wallet aria-hidden="true" className="w-5 h-5 text-primary" />
+                <span className="text-sm font-medium text-foreground">Registrar Dizimo</span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                className="h-auto py-4 px-3 flex flex-col items-center gap-2 rounded-xl border-border/80 bg-card hover:border-primary/40 hover:bg-muted/40 transition-all duration-150 ease-out active:scale-[0.98]"
+                onClick={() => onNavigate("relatorios")}
+              >
+                <TrendingUp aria-hidden="true" className="w-5 h-5 text-primary" />
+                <span className="text-sm font-medium text-foreground">Relatorios</span>
+              </Button>
+            </div>
+          </section>
         </div>
       </div>
     </div>
