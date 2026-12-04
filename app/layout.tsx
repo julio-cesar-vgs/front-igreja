@@ -1,26 +1,47 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Inter, Plus_Jakarta_Sans, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
+import { ThemeProvider } from '@/components/theme-provider'
+import { Toaster } from '@/components/ui/sonner'
 import { WebVitalsReporter } from '@/components/telemetry/web-vitals-reporter'
 import './globals.css'
 
-const inter = Inter({ 
-  subsets: ["latin"],
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
   display: 'swap',
-  variable: '--font-inter'
-});
+  variable: '--font-inter',
+})
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  display: 'swap',
+  variable: '--font-jakarta',
+})
+
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  variable: '--font-geist-mono',
+})
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  themeColor: '#2563eb',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
+  ],
 }
 
 export const metadata: Metadata = {
-  title: 'Igreja Ipiranga - Sistema de Gestao',
-  description: 'Sistema de gestao para igrejas evangelicas - Cultos, Membros e Financeiro',
+  title: 'Igreja Ipiranga · Mordomia e Gestão Congregacional',
+  description:
+    'Plataforma institucional da Igreja Ipiranga para gestão de cultos, membresia e tesouraria com conferência em quatro olhos.',
   generator: 'Igreja Ipiranga',
   icons: {
     icon: [
@@ -47,9 +68,21 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="pt-BR" className="bg-background">
-      <body className={`${inter.variable} font-sans antialiased min-h-screen`}>
-        {children}
+    <html
+      lang="pt-BR"
+      suppressHydrationWarning
+      className={`${inter.variable} ${jakarta.variable} ${geistMono.variable} bg-background`}
+    >
+      <body className="font-sans antialiased min-h-screen">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem={false}
+          disableTransitionOnChange
+        >
+          {children}
+          <Toaster position="bottom-right" richColors closeButton />
+        </ThemeProvider>
         <WebVitalsReporter />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

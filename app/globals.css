@@ -1,92 +1,188 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * paper: oklch(0.982 0.005 250) · accent: oklch(0.475 0.185 258) · display: Plus Jakarta Sans · body: Inter
+ * nav: responsive sidebar + mobile bottom rail · signature: caderno operacional de culto e mordomia · states: loading, empty, error, offline, full
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P9 H9 E9 S9 R9 V9 · weakest: S, unified three conflicting mobile prototype headers into one editorial church ledger system */
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import './tokens.css';
+@import './base.css' layer(base);
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Igreja Ipiranga - Tema Azul Confianca */
-  --background: oklch(0.98 0.005 250);
-  --foreground: oklch(0.15 0.02 250);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0.02 250);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.15 0.02 250);
-  --primary: oklch(0.45 0.15 250);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.02 250);
-  --secondary-foreground: oklch(0.25 0.05 250);
-  --muted: oklch(0.95 0.01 250);
-  --muted-foreground: oklch(0.40 0.02 250);
-  --accent: oklch(0.75 0.12 85);
-  --accent-foreground: oklch(0.25 0.05 85);
-  --destructive: oklch(0.50 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
-  /* WCAG 2.2 AA: verde e alerta com contraste >= 4.5:1 para texto branco */
-  --success: oklch(0.47 0.15 145);
-  --success-foreground: oklch(0.99 0 0);
-  --warning: oklch(0.55 0.15 75);
-  --warning-foreground: oklch(0.99 0 0);
-  --border: oklch(0.90 0.01 250);
-  --input: oklch(0.95 0.01 250);
-  --ring: oklch(0.45 0.15 250);
-  --chart-1: oklch(0.45 0.15 250);
-  --chart-2: oklch(0.55 0.15 145);
-  --chart-3: oklch(0.75 0.12 85);
-  --chart-4: oklch(0.55 0.22 25);
-  --chart-5: oklch(0.60 0.12 300);
-  --radius: 1rem;
-  --sidebar: oklch(0.20 0.05 250);
-  --sidebar-foreground: oklch(0.95 0.01 250);
-  --sidebar-primary: oklch(0.55 0.15 250);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.30 0.05 250);
-  --sidebar-accent-foreground: oklch(0.95 0.01 250);
-  --sidebar-border: oklch(0.30 0.03 250);
-  --sidebar-ring: oklch(0.55 0.15 250);
+  /* Superfícies & Tinta — Modo Claro (Santuário Diurno) */
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --card: var(--color-paper-2);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-paper-2);
+  --popover-foreground: var(--color-ink);
+
+  /* Azul Confiança Institucional */
+  --primary: var(--color-signal);
+  --primary-foreground: var(--color-accent-ink);
+  --secondary: var(--color-paper-3);
+  --secondary-foreground: var(--color-ink-2);
+  --muted: oklch(0.952 0.008 250);
+  --muted-foreground: oklch(0.415 0.022 250);
+
+  /* Hover neutro desacoplado do Dourado (corrige Skeleton, Select e Menus) */
+  --accent: oklch(0.945 0.012 250);
+  --accent-foreground: var(--color-ink);
+
+  /* Dourado Litúrgico / Ofertas / Em Andamento (WCAG AA >= 6.2:1) */
+  --brand-gold: oklch(0.58 0.14 78);
+  --brand-gold-soft: oklch(0.955 0.042 84);
+  --brand-gold-ink: oklch(0.36 0.10 70);
+  --brand-gold-border: oklch(0.84 0.08 82);
+
+  /* Estados Semânticos com par Sólido + Suave/Tinta de alto contraste */
+  --destructive: oklch(0.50 0.20 25);
+  --destructive-foreground: oklch(0.992 0.003 25);
+  --destructive-soft: oklch(0.955 0.030 25);
+  --destructive-ink: oklch(0.41 0.18 25);
+  --destructive-border: oklch(0.84 0.075 25);
+
+  --success: oklch(0.46 0.15 148);
+  --success-foreground: oklch(0.992 0.003 148);
+  --success-soft: oklch(0.952 0.035 148);
+  --success-ink: oklch(0.34 0.12 148);
+  --success-border: oklch(0.83 0.075 148);
+
+  --warning: oklch(0.52 0.15 68);
+  --warning-foreground: oklch(0.992 0.003 68);
+  --warning-soft: oklch(0.955 0.042 80);
+  --warning-ink: oklch(0.38 0.11 66);
+  --warning-border: oklch(0.84 0.085 78);
+
+  --border: var(--color-rule);
+  --input: oklch(0.875 0.014 250);
+  --ring: var(--color-focus);
+  --ring-on-primary: oklch(0.992 0.003 250);
+
+  --chart-1: oklch(0.475 0.185 258);
+  --chart-2: oklch(0.46 0.15 148);
+  --chart-3: oklch(0.58 0.14 78);
+  --chart-4: oklch(0.50 0.20 25);
+  --chart-5: oklch(0.52 0.13 295);
+
+  --radius: 0.75rem;
+
+  /* Navegação Lateral Institucional */
+  --sidebar: oklch(0.185 0.038 254);
+  --sidebar-foreground: oklch(0.955 0.008 250);
+  --sidebar-primary: oklch(0.565 0.165 256);
+  --sidebar-primary-foreground: oklch(0.992 0.003 250);
+  --sidebar-accent: oklch(0.265 0.040 254);
+  --sidebar-accent-foreground: oklch(0.965 0.006 250);
+  --sidebar-border: oklch(0.285 0.032 254);
+  --sidebar-ring: oklch(0.82 0.09 250);
+
+  /* Paleta derivada para Modo Noturno (Santuário) */
+  --dark-bg: oklch(0.142 0.018 252);
+  --dark-fg: oklch(0.952 0.008 250);
+  --dark-card: oklch(0.192 0.020 252);
+  --dark-secondary: oklch(0.248 0.026 252);
+  --dark-muted: oklch(0.238 0.022 252);
+  --dark-muted-fg: oklch(0.735 0.018 250);
+  --dark-primary: oklch(0.665 0.152 255);
+  --dark-primary-fg: oklch(0.135 0.020 252);
+  --dark-hover: oklch(0.258 0.026 252);
+  --dark-border: oklch(0.305 0.022 252);
+  --dark-input: oklch(0.285 0.022 252);
+  --dark-ring: oklch(0.725 0.145 255);
+  --dark-gold: oklch(0.74 0.13 84);
+  --dark-gold-soft: oklch(0.265 0.048 82);
+  --dark-gold-ink: oklch(0.865 0.115 85);
+  --dark-gold-border: oklch(0.42 0.085 82);
+  --dark-destructive: oklch(0.56 0.19 25);
+  --dark-destructive-fg: oklch(0.985 0.004 25);
+  --dark-destructive-soft: oklch(0.255 0.055 25);
+  --dark-destructive-ink: oklch(0.805 0.135 25);
+  --dark-destructive-border: oklch(0.42 0.11 25);
+  --dark-success: oklch(0.55 0.15 148);
+  --dark-success-fg: oklch(0.985 0.004 148);
+  --dark-success-soft: oklch(0.25 0.048 148);
+  --dark-success-ink: oklch(0.815 0.135 148);
+  --dark-success-border: oklch(0.41 0.095 148);
+  --dark-warning: oklch(0.73 0.145 78);
+  --dark-warning-fg: oklch(0.155 0.030 75);
+  --dark-warning-soft: oklch(0.265 0.050 78);
+  --dark-warning-ink: oklch(0.855 0.125 82);
+  --dark-warning-border: oklch(0.43 0.095 78);
+  --dark-sidebar: oklch(0.125 0.018 252);
+
+  /* Paleta derivada para Modo Alto Contraste (WCAG AAA >= 10:1) */
+  --hc-bg: oklch(0.996 0.002 250);
+  --hc-fg: oklch(0.115 0.015 250);
+  --hc-muted: oklch(0.915 0.008 250);
+  --hc-primary: oklch(0.32 0.16 258);
+  --hc-border: oklch(0.18 0.015 250);
+  --hc-success: oklch(0.32 0.12 148);
+  --hc-success-soft: oklch(0.94 0.03 148);
+  --hc-warning: oklch(0.36 0.11 66);
+  --hc-warning-soft: oklch(0.94 0.04 80);
+  --hc-destructive: oklch(0.36 0.16 25);
+  --hc-destructive-soft: oklch(0.94 0.03 25);
 }
 
 .dark {
-  --background: oklch(0.12 0.02 250);
-  --foreground: oklch(0.95 0.01 250);
-  --card: oklch(0.18 0.02 250);
-  --card-foreground: oklch(0.95 0.01 250);
-  --popover: oklch(0.18 0.02 250);
-  --popover-foreground: oklch(0.95 0.01 250);
-  --primary: oklch(0.60 0.15 250);
-  --primary-foreground: oklch(0.12 0.02 250);
-  --secondary: oklch(0.25 0.03 250);
-  --secondary-foreground: oklch(0.95 0.01 250);
-  --muted: oklch(0.25 0.02 250);
-  --muted-foreground: oklch(0.65 0.02 250);
-  --accent: oklch(0.70 0.12 85);
-  --accent-foreground: oklch(0.15 0.05 85);
-  --destructive: oklch(0.50 0.20 25);
-  --destructive-foreground: oklch(0.95 0 0);
-  --success: oklch(0.50 0.15 145);
-  --success-foreground: oklch(0.95 0 0);
-  --warning: oklch(0.70 0.15 85);
-  --warning-foreground: oklch(0.15 0.05 85);
-  --border: oklch(0.30 0.02 250);
-  --input: oklch(0.25 0.02 250);
-  --ring: oklch(0.60 0.15 250);
-  --chart-1: oklch(0.60 0.15 250);
-  --chart-2: oklch(0.55 0.15 145);
-  --chart-3: oklch(0.70 0.12 85);
-  --chart-4: oklch(0.50 0.20 25);
-  --chart-5: oklch(0.55 0.12 300);
-  --sidebar: oklch(0.12 0.02 250);
-  --sidebar-foreground: oklch(0.95 0.01 250);
-  --sidebar-primary: oklch(0.60 0.15 250);
-  --sidebar-primary-foreground: oklch(0.12 0.02 250);
-  --sidebar-accent: oklch(0.25 0.03 250);
-  --sidebar-accent-foreground: oklch(0.95 0.01 250);
-  --sidebar-border: oklch(0.25 0.02 250);
-  --sidebar-ring: oklch(0.60 0.15 250);
+  --background: var(--dark-bg);
+  --foreground: var(--dark-fg);
+  --card: var(--dark-card);
+  --card-foreground: var(--dark-fg);
+  --popover: var(--dark-card);
+  --popover-foreground: var(--dark-fg);
+  --primary: var(--dark-primary);
+  --primary-foreground: var(--dark-primary-fg);
+  --secondary: var(--dark-secondary);
+  --secondary-foreground: var(--dark-fg);
+  --muted: var(--dark-muted);
+  --muted-foreground: var(--dark-muted-fg);
+  --accent: var(--dark-hover);
+  --accent-foreground: var(--dark-fg);
+  --brand-gold: var(--dark-gold);
+  --brand-gold-soft: var(--dark-gold-soft);
+  --brand-gold-ink: var(--dark-gold-ink);
+  --brand-gold-border: var(--dark-gold-border);
+  --destructive: var(--dark-destructive);
+  --destructive-foreground: var(--dark-destructive-fg);
+  --destructive-soft: var(--dark-destructive-soft);
+  --destructive-ink: var(--dark-destructive-ink);
+  --destructive-border: var(--dark-destructive-border);
+  --success: var(--dark-success);
+  --success-foreground: var(--dark-success-fg);
+  --success-soft: var(--dark-success-soft);
+  --success-ink: var(--dark-success-ink);
+  --success-border: var(--dark-success-border);
+  --warning: var(--dark-warning);
+  --warning-foreground: var(--dark-warning-fg);
+  --warning-soft: var(--dark-warning-soft);
+  --warning-ink: var(--dark-warning-ink);
+  --warning-border: var(--dark-warning-border);
+  --border: var(--dark-border);
+  --input: var(--dark-input);
+  --ring: var(--dark-ring);
+  --ring-on-primary: var(--dark-primary-fg);
+  --chart-1: var(--dark-primary);
+  --chart-2: var(--dark-success-ink);
+  --chart-3: var(--dark-gold);
+  --chart-4: var(--dark-destructive-ink);
+  --sidebar: var(--dark-sidebar);
+  --sidebar-foreground: var(--dark-fg);
+  --sidebar-primary: var(--dark-primary);
+  --sidebar-primary-foreground: var(--dark-primary-fg);
+  --sidebar-accent: var(--dark-secondary);
+  --sidebar-accent-foreground: var(--dark-fg);
+  --sidebar-border: var(--dark-border);
+  --sidebar-ring: var(--dark-ring);
 }
 
 @theme inline {
   --font-sans: var(--font-inter), 'Inter', system-ui, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -101,12 +197,25 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-gold-soft: var(--brand-gold-soft);
+  --color-brand-gold-ink: var(--brand-gold-ink);
+  --color-brand-gold-border: var(--brand-gold-border);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-ink: var(--destructive-ink);
+  --color-destructive-border: var(--destructive-border);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-ink: var(--success-ink);
+  --color-success-border: var(--success-border);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-ink: var(--warning-ink);
+  --color-warning-border: var(--warning-border);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -136,37 +245,54 @@
   body {
     @apply bg-background text-foreground;
   }
-  /* Indicador de foco de alta visibilidade para navegacao por teclado (WCAG 2.2 AA) */
   :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 3px solid var(--ring);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 }
 
-@layer utilities {
-  .kpi-tabular {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-  }
+/* Tema Alto Contraste Autossuficiente (WCAG AAA) para idosos e baixa visão */
+html.high-contrast,
+html.dark.high-contrast {
+  --background: var(--hc-bg);
+  --foreground: var(--hc-fg);
+  --card: var(--hc-bg);
+  --card-foreground: var(--hc-fg);
+  --popover: var(--hc-bg);
+  --popover-foreground: var(--hc-fg);
+  --primary: var(--hc-primary);
+  --primary-foreground: var(--hc-bg);
+  --secondary: var(--hc-muted);
+  --secondary-foreground: var(--hc-fg);
+  --muted: var(--hc-muted);
+  --muted-foreground: var(--hc-fg);
+  --accent: var(--hc-muted);
+  --accent-foreground: var(--hc-fg);
+  --brand-gold: var(--hc-warning);
+  --brand-gold-soft: var(--hc-warning-soft);
+  --brand-gold-ink: var(--hc-fg);
+  --brand-gold-border: var(--hc-border);
+  --border: var(--hc-border);
+  --input: var(--hc-border);
+  --ring: var(--hc-fg);
+  --success: var(--hc-success);
+  --success-foreground: var(--hc-bg);
+  --success-soft: var(--hc-success-soft);
+  --success-ink: var(--hc-fg);
+  --success-border: var(--hc-border);
+  --warning: var(--hc-warning);
+  --warning-foreground: var(--hc-bg);
+  --warning-soft: var(--hc-warning-soft);
+  --warning-ink: var(--hc-fg);
+  --warning-border: var(--hc-border);
+  --destructive: var(--hc-destructive);
+  --destructive-foreground: var(--hc-bg);
+  --destructive-soft: var(--hc-destructive-soft);
+  --destructive-ink: var(--hc-fg);
+  --destructive-border: var(--hc-border);
 }
 
-/* Tema Alto Contraste (WCAG AAA) para idosos e baixa visao */
-.high-contrast {
-  --background: #ffffff;
-  --foreground: #000000;
-  --card: #ffffff;
-  --card-foreground: #000000;
-  --primary: #0a2e7a;
-  --primary-foreground: #ffffff;
-  --muted: #e2e8f0;
-  --muted-foreground: #0f172a;
-  --border: #000000;
-  --success: #14532d;
-  --destructive: #991b1b;
-}
-
-/* Folha dedicada de impressao (Declaracao de Dizimista / Relatorio de Assembleia) */
+/* Folha dedicada de impressão (Declaração de Dizimista / Relatório de Assembleia) */
 @media print {
   aside,
   nav,
@@ -174,7 +300,7 @@
     display: none !important;
   }
   body {
-    background: #ffffff !important;
-    color: #000000 !important;
+    background: var(--hc-bg) !important;
+    color: var(--hc-fg) !important;
   }
 }

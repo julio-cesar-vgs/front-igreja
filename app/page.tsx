@@ -1,8 +1,11 @@
 'use client'
 
-import React, { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useCallback, useMemo } from 'react'
 import { Loader2 } from 'lucide-react'
-import { ResponsiveShell } from '@/components/prototype/responsive-shell'
+import { useUiPreferences } from '@/hooks/use-ui-preferences'
+import { ResponsiveShell, type BreadcrumbItem } from '@/components/prototype/responsive-shell'
+import { CommandPalette } from '@/components/prototype/command-palette'
+import { ActionSheets, type QuickSheetKind } from '@/components/prototype/action-sheets'
 import { LoginScreen } from '@/components/prototype/screens/login-screen'
 import { DashboardScreen } from '@/components/prototype/screens/dashboard-screen'
 import { CultosScreen } from '@/components/prototype/screens/cultos-screen'
@@ -23,17 +26,79 @@ export type ScreenType =
   | 'financeiro'
   | 'conferencia'
 
-/**
- * Aplicação Web Oficial da Igreja Ipiranga (Next.js):
- * - Rota raiz `/` (porta 3000) abre como aplicação Web de produção (Desktop / Tablet / Mobile).
- * - Valida sessão via BFF `/api/proxy/auth/me` (com tentativa de refresh em `/api/auth/refresh`).
- * - Logout revoga a sessão via `POST /api/auth/logout`.
- * - Suporte completo a Acessibilidade WCAG 2.2 AA (Alto Contraste e Fonte A+) e modo offline.
- */
+const VALID_SCREENS = new Set<ScreenType>([
+  'dashboard',
+  'cultos',
+  'culto-detalhe',
+  'membros',
+  'membro-detalhe',
+  'financeiro',
+  'conferencia',
+])
+
+const SCREEN_TITLES: Record<ScreenType, string> = {
+  login: 'Acesso · Igreja Ipiranga',
+  dashboard: 'Painel Operacional · Igreja Ipiranga',
+  cultos: 'Cultos e Liturgia · Igreja Ipiranga',
+  'culto-detalhe': 'Ficha do Culto · Igreja Ipiranga',
+  membros: 'Membresia · Igreja Ipiranga',
+  'membro-detalhe': 'Ficha Pastoral do Membro · Igreja Ipiranga',
+  financeiro: 'Tesouraria e Livro-Caixa · Igreja Ipiranga',
+  conferencia: 'Conferência 4 Olhos · Igreja Ipiranga',
+}
+
+function readScreenFromUrl(): ScreenType {
+  if (typeof window === 'undefined') return 'dashboard'
+  const raw = new URLSearchParams(window.location.search).get('view')
+  if (raw && VALID_SCREENS.has(raw as ScreenType)) {
+    return raw as ScreenType
+  }
+  return 'dashboard'
+}
+
 export default function WebAppPage() {
+  const {
+    isDark,
+    highContrast,
+    largeFont,
+    toggleDark,
+    toggleHighContrast,
+    toggleLargeFont,
+  } = useUiPreferences()
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [isCheckingSession, setIsCheckingSession] = useState(true)
   const [currentScreen, setCurrentScreen] = useState<ScreenType>('dashboard')
+  const [privacyMode, setPrivacyMode] = useState(false)
+  const [commandOpen, setCommandOpen] = useState(false)
+  const [activeSheet, setActiveSheet] = useState<QuickSheetKind>(null)
+
+  useEffect(() => {
+    setCurrentScreen(readScreenFromUrl())
+    const onPopState = () => {
+      setCurrentScreen(readScreenFromUrl())
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  const syncScreen = useCallback((next: ScreenType) => {
+    setCurrentScreen(next)
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href)
+      if (next === 'dashboard') {
+        url.searchParams.delete('view')
+      } else {
+        url.searchParams.set('view', next)
+      }
+      window.history.pushState({}, '', url.toString())
+    }
+  }, [])
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    const activeKey = isAuthenticated ? currentScreen : 'login'
+    document.title = SCREEN_TITLES[activeKey]
+  }, [currentScreen, isAuthenticated])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -87,110 +152,204 @@ export default function WebAppPage() {
       })
     } finally {
       setIsAuthenticated(false)
-      setCurrentScreen('dashboard')
+      syncScreen('dashboard')
     }
-  }, [])
+  }, [syncScreen])
 
-  const handleNavigate = (screen: string) => {
-    if (screen === 'login') {
-      void handleLogout()
-      return
-    }
-    const map: Record<string, ScreenType> = {
-      home: 'dashboard',
-      dashboard: 'dashboard',
-      cultos: 'cultos',
-      'novo-culto': 'cultos',
-      'culto-detalhe': 'culto-detalhe',
-      membros: 'membros',
-      'novo-membro': 'membros',
-      'membro-detalhe': 'membro-detalhe',
-      financeiro: 'financeiro',
-      'registrar-dizimo': 'financeiro',
-      'registrar-oferta': 'financeiro',
-      relatorios: 'financeiro',
-      conferencia: 'conferencia',
-      menu: 'dashboard',
-    }
-    setCurrentScreen(map[screen] ?? 'dashboard')
-  }
+  const handleNavigate = useCallback(
+    (screen: string) => {
+      if (screen === 'login') {
+        void handleLogout()
+        return
+      }
+      if (
+        screen === 'novo-culto' ||
+        screen === 'novo-membro' ||
+        screen === 'registrar-dizimo' ||
+        screen === 'registrar-oferta' ||
+        screen === 'adicionar-louvor' ||
+        screen === 'menu'
+      ) {
+        setActiveSheet(screen)
+        return
+      }
+      const map: Record<string, ScreenType> = {
+        home: 'dashboard',
+        dashboard: 'dashboard',
+        cultos: 'cultos',
+        'culto-detalhe': 'culto-detalhe',
+        membros: 'membros',
+        'membro-detalhe': 'membro-detalhe',
+        financeiro: 'financeiro',
+        relatorios: 'financeiro',
+        conferencia: 'conferencia',
+      }
+      syncScreen(map[screen] ?? 'dashboard')
+    },
+    [handleLogout, syncScreen],
+  )
 
   const activeTab =
     currentScreen === 'dashboard'
       ? 'home'
       : currentScreen === 'cultos' || currentScreen === 'culto-detalhe'
-      ? 'cultos'
-      : currentScreen === 'membros' || currentScreen === 'membro-detalhe'
-      ? 'membros'
-      : currentScreen === 'financeiro' || currentScreen === 'conferencia'
-      ? 'financeiro'
-      : 'home'
+        ? 'cultos'
+        : currentScreen === 'membros' || currentScreen === 'membro-detalhe'
+          ? 'membros'
+          : currentScreen === 'financeiro'
+            ? 'financeiro'
+            : currentScreen === 'conferencia'
+              ? 'conferencia'
+              : 'home'
+
+  const mobileTab = activeTab === 'conferencia' ? 'financeiro' : activeTab
+
+  const breadcrumbs = useMemo<BreadcrumbItem[]>(() => {
+    switch (currentScreen) {
+      case 'dashboard':
+        return [{ label: 'Painel operacional' }]
+      case 'cultos':
+        return [{ label: 'Início', target: 'dashboard' }, { label: 'Cultos' }]
+      case 'culto-detalhe':
+        return [
+          { label: 'Início', target: 'dashboard' },
+          { label: 'Cultos', target: 'cultos' },
+          { label: 'Ficha do culto' },
+        ]
+      case 'membros':
+        return [{ label: 'Início', target: 'dashboard' }, { label: 'Membros' }]
+      case 'membro-detalhe':
+        return [
+          { label: 'Início', target: 'dashboard' },
+          { label: 'Membros', target: 'membros' },
+          { label: 'Perfil pastoral' },
+        ]
+      case 'financeiro':
+        return [{ label: 'Início', target: 'dashboard' }, { label: 'Tesouraria' }]
+      case 'conferencia':
+        return [
+          { label: 'Início', target: 'dashboard' },
+          { label: 'Tesouraria', target: 'financeiro' },
+          { label: 'Conferência 4 olhos' },
+        ]
+      default:
+        return [{ label: 'Painel operacional' }]
+    }
+  }, [currentScreen])
 
   const renderScreen = () => {
     switch (currentScreen) {
       case 'dashboard':
-        return <DashboardScreen onNavigate={handleNavigate} />
+        return <DashboardScreen onNavigate={handleNavigate} privacyMode={privacyMode} />
       case 'cultos':
         return <CultosScreen onNavigate={handleNavigate} />
       case 'culto-detalhe':
         return (
           <CultoDetalheScreen
-            onBack={() => setCurrentScreen('cultos')}
+            onBack={() => syncScreen('cultos')}
             onNavigate={handleNavigate}
           />
         )
       case 'membros':
         return <MembrosScreen onNavigate={handleNavigate} />
       case 'membro-detalhe':
-        return <MembroDetalheScreen onBack={() => setCurrentScreen('membros')} />
+        return <MembroDetalheScreen onBack={() => syncScreen('membros')} />
       case 'financeiro':
-        return <FinanceiroScreen onNavigate={handleNavigate} />
+        return (
+          <FinanceiroScreen
+            onNavigate={handleNavigate}
+            privacyMode={privacyMode}
+            onTogglePrivacy={() => setPrivacyMode((v) => !v)}
+          />
+        )
       case 'conferencia':
-        return <ConferenciaScreen onBack={() => setCurrentScreen('financeiro')} />
+        return <ConferenciaScreen onBack={() => syncScreen('financeiro')} />
       default:
-        return <DashboardScreen onNavigate={handleNavigate} />
+        return <DashboardScreen onNavigate={handleNavigate} privacyMode={privacyMode} />
     }
   }
 
   if (isCheckingSession) {
     return (
-      <main className="min-h-screen bg-background flex items-center justify-center p-4">
+      <main className="min-h-screen bg-background flex items-center justify-center p-6">
         <div role="status" className="flex items-center gap-3 text-muted-foreground">
-          <Loader2 aria-hidden="true" className="w-5 h-5 animate-spin text-primary" />
-          <span className="text-sm font-medium">Verificando sessão...</span>
+          <Loader2
+            aria-hidden="true"
+            className="w-5 h-5 motion-safe:animate-spin text-primary"
+          />
+          <span className="text-sm font-medium">Verificando sessão…</span>
         </div>
       </main>
     )
   }
 
-  // Se não estiver autenticado, exibe a tela de login com layout limpo e responsivo
   if (!isAuthenticated) {
     return (
-      <main className="min-h-screen bg-gradient-to-br from-primary/10 via-background to-accent/10 flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-md bg-card border border-border rounded-2xl shadow-xl overflow-hidden p-6 sm:p-8">
-          <LoginScreen onLogin={() => setIsAuthenticated(true)} />
-        </div>
+      <main id="main-content" className="min-h-screen bg-background flex flex-col">
+        <LoginScreen onLogin={() => setIsAuthenticated(true)} />
       </main>
     )
   }
 
+  const showMobileBottomNav =
+    currentScreen !== 'membro-detalhe' && currentScreen !== 'conferencia'
+
   return (
-    <ResponsiveShell
-      activeTab={activeTab}
-      onTabChange={handleNavigate}
-      previewMode="responsive"
-      onLogout={handleLogout}
-    >
-      <main className="flex-1 w-full p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-        <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden min-h-[640px] flex flex-col">
-          <div className="flex-1 min-h-0 flex flex-col">{renderScreen()}</div>
-          {currentScreen !== 'membro-detalhe' && (
+    <>
+      <div role="status" aria-live="polite" className="sr-only">
+        {SCREEN_TITLES[currentScreen]}
+      </div>
+
+      <ResponsiveShell
+        activeTab={activeTab}
+        onTabChange={handleNavigate}
+        previewMode="responsive"
+        onLogout={handleLogout}
+        breadcrumbs={breadcrumbs}
+        privacyMode={privacyMode}
+        onTogglePrivacy={() => setPrivacyMode((v) => !v)}
+        onOpenCommandPalette={() => setCommandOpen(true)}
+        bottomSlot={
+          showMobileBottomNav ? (
             <div className="md:hidden">
-              <BottomNavigation activeTab={activeTab} onTabChange={handleNavigate} />
+              <BottomNavigation activeTab={mobileTab} onTabChange={handleNavigate} />
             </div>
-          )}
-        </div>
-      </main>
-    </ResponsiveShell>
+          ) : undefined
+        }
+      >
+        <main id="main-content" tabIndex={-1} className="flex-1 w-full flex flex-col focus:outline-none">
+          {renderScreen()}
+        </main>
+      </ResponsiveShell>
+
+      <CommandPalette
+        open={commandOpen}
+        onOpenChange={setCommandOpen}
+        onNavigate={handleNavigate}
+        privacyMode={privacyMode}
+        onTogglePrivacy={() => setPrivacyMode((v) => !v)}
+        isDark={isDark}
+        onToggleDark={toggleDark}
+        highContrast={highContrast}
+        onToggleHighContrast={toggleHighContrast}
+        largeFont={largeFont}
+        onToggleLargeFont={toggleLargeFont}
+      />
+
+      <ActionSheets
+        activeSheet={activeSheet}
+        onClose={() => setActiveSheet(null)}
+        onNavigate={handleNavigate}
+        onLogout={handleLogout}
+        privacyMode={privacyMode}
+        onTogglePrivacy={() => setPrivacyMode((v) => !v)}
+        isDark={isDark}
+        onToggleDark={toggleDark}
+        highContrast={highContrast}
+        onToggleHighContrast={toggleHighContrast}
+        largeFont={largeFont}
+        onToggleLargeFont={toggleLargeFont}
+      />
+    </>
   )
 }

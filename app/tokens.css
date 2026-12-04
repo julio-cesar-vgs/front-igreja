@@ -1,0 +1,87 @@
+@theme static {
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.62rem;
+  --text-3xl: 1.95rem;
+  --text-display-s: 1.35rem;
+  --text-display: 1.62rem;
+  --text-section: 1.15rem;
+  --text-title: 1rem;
+  --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --color-error: oklch(0.50 0.20 25);
+  --color-success: oklch(0.46 0.15 148);
+  --color-paper: oklch(0.982 0.005 250);
+  --color-paper-2: oklch(0.996 0.002 250);
+  --color-paper-3: oklch(0.948 0.012 250);
+  --color-ink: oklch(0.165 0.022 250);
+  --color-ink-2: oklch(0.285 0.025 250);
+  --color-signal: oklch(0.475 0.185 258);
+  --color-accent-ink: oklch(0.992 0.003 250);
+  --color-focus: oklch(0.475 0.185 258);
+  --color-rule: oklch(0.895 0.012 250);
+  --font-display: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --shadow-card: none;
+  --tracking-display: -0.022em;
+}
+
+:root {
+  --color-muted: oklch(0.425 0.020 250);
+  --color-accent: oklch(0.475 0.185 258);
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --dur-long: 360ms;
+  --container: 1360px;
+  --gutter: 32px;
+  --gap-columns: 24px;
+  --section-gap-s: 32px;
+  --section-gap: 48px;
+  --section-gap-l: 64px;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+  --rule-hair: 1px;
+}
+
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 20px;
+    --section-gap-s: 24px;
+    --section-gap: 36px;
+    --section-gap-l: 48px;
+  }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+    --section-gap-s: 20px;
+    --section-gap: 28px;
+    --section-gap-l: 40px;
+    --gap-columns: 16px;
+  }
+}
